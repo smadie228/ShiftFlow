@@ -1,0 +1,34 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('native/assets/index.html','utf8');
+const model=html.split('// MODEL_START')[1].split('// MODEL_END')[0];
+const source=JSON.parse(fs.readFileSync('fixtures/demo_source.json','utf8'));
+const context={Intl,Date,structuredClone,console,assert,source};vm.createContext(context);
+vm.runInContext(model+String.raw`
+let n=0;function test(label,fn){fn();n++;console.log('PASS '+label)}
+const day='2025-01-15',t={day,minute:day+'T10:00'},s=init(source);
+test('synthetic catalogue: 22 products and 7 chilled types',()=>{assert.equal(s.restaurant,'DEMO-001');assert.equal(Object.keys(s.products).length,22);assert.equal(CHILLED_PRODUCTS.length,7);assert.equal(REPORT_PRODUCTS.length,7);});
+test('date calculation and unknown rule do not fabricate expiry',()=>{const p=manufacturerExpiry('Крылья острые','2025-01-13','08:30','datetime-local');assert.equal(p.value,'2025-01-18T08:30');assert.equal(manufacturerExpiry('Руккола','2025-01-13','08:30','datetime-local').ok,false);});
+test('chilled expiry rejects a one-year frozen date',()=>{const x=structuredClone(s),b=x.products['Байтсы ETC'].batches[0];manufacturerFields(b).expiry.value='2026-01-13T08:30';assert.equal(dailyTransferRequest(x,'Байтсы ETC',b.recordId,t).ok,false);});
+test('valid draft has exact field identity and zero is not blank',()=>{const b=s.products['Руккола'].batches[0];assert.equal(zeroArugulaStock('Руккола',b),true);assert.equal(dailyTransferRequest(s,'Руккола',b.recordId,t).ok,true);});
+test('past calendar date is explicitly skipped, never extended',()=>{const x=structuredClone(s),b=x.products['Руккола'].batches[0];manufacturerFields(b).expiry.value='2025-01-14T08:30';const prior=JSON.stringify(x),q=buildAllQueue89(x,t);assert.ok(q.skipped.some(a=>a.name==='Руккола'));assert.equal(JSON.stringify(x),prior);});
+test('morning plan preserves two distinct batches and next day',()=>{const p=newMorningPlan(day);for(const name of CHILLED_PRODUCTS)p.products[name]={status:'absent',batches:[]};p.products['Крылья острые']={status:'present',batches:[{recordId:'local/00000000-0000-4000-8000-000000000001',maker:'Учебный производитель',made:'2025-01-13',time:'08:30',expiry:'2025-01-18T08:30',quantity:'4'},{recordId:'local/00000000-0000-4000-8000-000000000002',maker:'Учебный производитель',made:'2025-01-14',time:'09:15',expiry:'2025-01-19T09:15',quantity:'7'}]};p.countedAt=t.minute;assert.equal(validateMorningPlan(s,p,t).ok,true);const target={day:'2025-01-16',minute:'2025-01-16T02:00'};const r=prepareMorningRoutine(s,p,p,target);assert.equal(r.ok,true,r.error);assert.equal(r.draft.products['Крылья острые'].batches.length,2);assert.equal(buildMorningQueue(r.draft,target).items.length,2);assert.equal(s.products['Крылья острые'].batches.length,1);const j=dailyJournal(null,null,s,source,day);j.morningPlans[p.targetDay]=p;const report=reportAggregate(j,s,day,'all');assert.equal(report.completed,1);assert.equal(report.products.find(x=>x.name==='Крылья острые').total,11);});
+test('blank or unentered morning plans never count as confirmed',()=>{const p=newMorningPlan(day);assert.equal(validateMorningPlan(s,p,t).ok,false);const j=dailyJournal(null,null,s,source,day);j.morningPlans[p.targetDay]=p;assert.equal(reportAggregate(j,s,day,'all').completed,0);});
+test('readback is tied to exact saved values and target',()=>{const b=s.products['Крылья острые'].batches[0],item={name:'Крылья острые',recordId:b.recordId,signature:batchSignature(b)},ledger={day,recordId:b.recordId,product:item.name,status:'saved',mode:'daily-carry',taskId:'90000010',responseId:'90000011',updatedAt:123,attemptSignature:JSON.stringify(bulkCanonical89(b))};assert.ok(bulkSaved89(item,b,ledger,day));const x=structuredClone(b);x.fields.find(f=>f.type==='number').value='99';assert.equal(bulkSaved89({...item,signature:batchSignature(x)},x,ledger,day),false);assert.equal(bulkSaved89(item,b,{...ledger,status:'unknown'},day),false);});
+test('queue pauses while busy or missing verification',()=>{const i={name:'Учебный продукт',recordId:'source/test/0'},l={product:i.name,recordId:i.recordId,status:'saved',updatedAt:100,day};assert.equal(morningQueueOutcome(i,l,100,true,day),'wait');assert.equal(morningQueueOutcome(i,l,101,false,day),'wait');assert.equal(morningQueueOutcome(i,l,100,false,day),'advance');assert.equal(morningQueueOutcome(i,{...l,status:'error'},100,false,day),'stop');});
+test('history day rollover preserves data and never overwrites a day',()=>{const j=dailyJournal(null,null,s,source,day),next=rolloverJournal(j,'2025-01-16');assert.equal(next.activeDay,'2025-01-16');assert.equal(JSON.stringify(next.days[day]),JSON.stringify(j.days[day]));assert.throws(()=>rolloverJournal(next,'2025-01-14'));});
+test('search aliases and distinct zero versus missing quantities',()=>{assert.ok(productSearch86('Голень OR','ножки'));assert.equal(productStock86(s.products['Руккола'],t).quantity,0);const x=structuredClone(s.products['Руккола']);x.batches[0].fields.find(f=>f.label==='Количество пакетов').value='';assert.equal(productStock86(x,t).quantity,null);});
+test('day and time validation',()=>{assert.ok(!goodDate('2025-02-29'));assert.ok(goodDate('2028-02-29'));assert.ok(!goodTime('2025-01-15T24:00'));});
+console.log('TOTAL '+n+'/'+n+' PASS product and journal model');
+`,context);
+new Function(html.match(/<script>([\s\S]*?)<\/script>/)[1]);
+const manifest=fs.readFileSync('native/AndroidManifest.xml','utf8');
+const deployment=fs.readFileSync('native/src/local/shiftflow/demo/Deployment.java','utf8');
+const navigator=fs.readFileSync('native/res/xml/navigator.xml','utf8');
+const bridge=fs.readFileSync('native/src/local/shiftflow/demo/MainActivity.java','utf8');
+assert.ok(manifest.includes('package="local.shiftflow.demo"'));
+assert.ok(deployment.includes('LIVE_ENABLED = false'));
+assert.ok(navigator.includes('android:packageNames="local.shiftflow.demo"'));
+assert.ok(!manifest.includes('android.permission.INTERNET'));
+assert.ok(bridge.match(/!Deployment\.LIVE_ENABLED/g).length>=4);
+assert.ok(html.includes('УЧЕБНЫЕ ДАННЫЕ'));
+console.log('PASS demo deployment isolation and syntax');

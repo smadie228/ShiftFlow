@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+ <item type="id" name="toolbar"/>
+ <item type="id" name="progressFill"/>
+ <item type="id" name="rvApplications"/>
+ <item type="id" name="applicationCard"/>
+ <item type="id" name="tvIsDraft"/>
+ <item type="id" name="llRow1"/>
+ <item type="id" name="tvRow1Key"/>
+ <item type="id" name="tvRow1Value"/>
+ <item type="id" name="btnAdd"/>
+ <item type="id" name="rvQuickSurveyQuestions"/>
+ <item type="id" name="tvTitle"/>
+ <item type="id" name="container"/>
+ <item type="id" name="etSurveyInput"/>
+ <item type="id" name="btnSave"/>
+ <item type="id" name="tvAnswer"/>
+ <item type="id" name="btnEditAnswer"/>
+ <item type="id" name="btnSetAnswer"/>
+ <item type="id" name="tvQuestion"/>
+ <item type="id" name="etSearch"/>
+ <item type="id" name="recyclerView"/>
+ <item type="id" name="rb"/>
+ <item type="id" name="rootContainer"/>
+</resources>
