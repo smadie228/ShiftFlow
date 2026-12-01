@@ -1,5 +1,5 @@
 from pathlib import Path
-import tempfile,subprocess,time,json,urllib.request,base64,os,uuid,sys
+import tempfile,subprocess,time,json,urllib.request,base64,os,uuid,sys,shutil
 import websocket
 root=Path(__file__).resolve().parents[1]
 html=(root/'native/assets/index.html').read_text(encoding='utf-8')
@@ -10,11 +10,11 @@ window.Date=class extends OriginalDate{constructor(...a){super(...(a.length?a:[d
 window.confirm=()=>true;
 window.Native=new Proxy({
 readJournal:()=>demoJournal,readDraft:()=>'',saveJournal:s=>{demoJournal=s;return true;},liveEnabled:()=>false,actualTransferBusy:()=>false,transferScreenReady:()=>true,actualTransferState:()=> '{}',
-newBatchId:()=> 'local/'+crypto.randomUUID(),appVersion:()=> '9.2 · Demo',homeShortcutPinned:()=>true,readAppearance:()=>demoTheme,setAppearance:v=>{demoTheme=v;},readCashBook:()=>demoCash,saveCashBook:v=>{demoCash=v;return true;},cashPrivacy:()=>{},cashSchedule:()=>{},cashReminderStatus:()=>JSON.stringify({notifications:true,exact:true}),takeCashOpen:()=>false
+newBatchId:()=> 'local/'+crypto.randomUUID(),appVersion:()=> '9.3 · Demo',homeShortcutPinned:()=>true,readAppearance:()=>demoTheme,setAppearance:v=>{demoTheme=v;},readCashBook:()=>demoCash,saveCashBook:v=>{demoCash=v;return true;},cashPrivacy:()=>{},cashSchedule:()=>{},cashReminderStatus:()=>JSON.stringify({notifications:true,exact:true}),takeCashOpen:()=>false
 },{get:(o,k)=>o[k]||(()=> '')});
 </script>"""
 with tempfile.TemporaryDirectory(prefix='shiftflow-preview-') as tmp:
-    p=Path(tmp);page=p/'preview.html';page.write_text(html.replace('<script>',mock+'<script>',1),encoding='utf-8')
+    p=Path(tmp);shutil.copy2(root/'native/assets/module-art.webp',p/'module-art.webp');page=p/'preview.html';page.write_text(html.replace('<script>',mock+'<script>',1),encoding='utf-8')
     browser=subprocess.Popen([chrome,'--headless=new','--no-first-run','--disable-extensions','--disable-background-networking','--disable-sync','--remote-debugging-port=0','--remote-debugging-address=127.0.0.1','--remote-allow-origins=*','--user-data-dir='+str(p/'profile'),page.as_uri()],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     try:
         for i in range(60):
@@ -62,7 +62,21 @@ with tempfile.TemporaryDirectory(prefix='shiftflow-preview-') as tmp:
         screenshot('morning.png')
         js("$('closeMorning').click();showProducts86('all');$('bulkTransfer').click()")
         assert js("morningQueue===null&&Native.liveEnabled()===false")
-        print('PASS 5 synthetic UI screenshots; demo transfer remains disabled')
+        assert js("document.querySelectorAll('.module-art93').length===4")
+        js("window.sprite93=new Image();sprite93.src='module-art.webp'")
+        for _ in range(20):
+            if js("sprite93.complete&&sprite93.naturalWidth===160"):break
+            time.sleep(.1)
+        assert js("sprite93.complete&&sprite93.naturalWidth===160&&sprite93.naturalHeight===160")
+        js("Native.actualTransferBusy=()=>true;Native.actualTransferProgress93=()=>JSON.stringify({status:'running',message:'Проверка формы',elapsedMs:2400});refreshTransferPulse93()")
+        assert js("!$('transferActivity93').hidden&&$('transferPhase93').textContent==='Проверка формы · 2 с'")
+        js("Native.actualTransferProgress93=()=>JSON.stringify({status:'paused',elapsedMs:5000});refreshTransferPulse93()")
+        assert js("$('transferPhase93').textContent.includes('Пауза')")
+        call('Emulation.setEmulatedMedia',{'features':[{'name':'prefers-reduced-motion','value':'reduce'}]})
+        assert js("getComputedStyle(document.querySelector('.activity-dot93')).animationName==='none'")
+        js("Native.actualTransferBusy=()=>false;refreshTransferPulse93()")
+        assert js("$('transferActivity93').hidden")
+        print('PASS 5 synthetic UI screenshots, local artwork, live stage and reduced motion; demo transfer remains disabled')
         ws.close()
     finally:
         browser.terminate()

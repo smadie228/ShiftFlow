@@ -12,3 +12,11 @@ jobs:
           node-version: '22'
       - run: node tests/test_products.js
       - run: node tests/test_cash.js
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: |
+          mkdir -p build/pacing-test
+          javac -encoding UTF-8 -d build/pacing-test native/src/local/shiftflow/demo/TransferPace.java tests/java/TransferPaceTest.java
+          java -cp build/pacing-test local.shiftflow.demo.TransferPaceTest

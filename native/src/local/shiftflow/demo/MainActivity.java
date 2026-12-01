@@ -136,6 +136,7 @@ public final class MainActivity extends Activity {
   }
   @JavascriptInterface public boolean liveEnabled(){return Deployment.LIVE_ENABLED;}
   @JavascriptInterface public boolean actualTransferBusy(){return TaskNavigator.current!=null&&TaskNavigator.current.actualBusy();}
+  @JavascriptInterface public String actualTransferProgress93(){TaskNavigator service=TaskNavigator.current;return service==null?"{\"status\":\"idle\"}":service.actualProgress93();}
   @JavascriptInterface public String actualTransferState(String d,String r,String e,String p,String id){return BatchTransfer.status(MainActivity.this,d,r,e,p,id);}
   @JavascriptInterface public void startActualTransfer(String payload){runOnUiThread(()->{
    if(!Deployment.LIVE_ENABLED){transferStartError("Демо: рабочий QVALON отключён.");return;}
@@ -148,7 +149,7 @@ public final class MainActivity extends Activity {
     Intent launch=getPackageManager().getLaunchIntentForPackage(TARGET);if(launch==null)throw new IllegalStateException("QVALON недоступен");
     if(!TaskNavigator.current.beginActual(transfer))throw new IllegalStateException("Операция занята");
     startActivity(launch);
-   }catch(Exception e){if(transfer!=null)transfer.fail(e.getMessage());transferStartError(e.getMessage()==null?"Не удалось начать перенос":e.getMessage());}
+   }catch(Exception e){if(transfer!=null&&(TaskNavigator.current==null||!TaskNavigator.current.abortLaunch93(transfer,e.getMessage()==null?"Не удалось открыть QVALON":e.getMessage())))transfer.fail(e.getMessage());transferStartError(e.getMessage()==null?"Не удалось начать перенос":e.getMessage());}
   });}
   @JavascriptInterface public String sourceRecoveryState(){return BatchTransfer.recoveryStatus(MainActivity.this);}
   @JavascriptInterface public void restoreSourceRecord(){runOnUiThread(()->{
@@ -161,7 +162,7 @@ public final class MainActivity extends Activity {
     Intent launch=getPackageManager().getLaunchIntentForPackage(TARGET);if(launch==null)throw new IllegalStateException("QVALON недоступен");
     if(!TaskNavigator.current.beginActual(transfer))throw new IllegalStateException("Операция занята");
     startActivity(launch);
-   }catch(Exception e){if(transfer!=null)transfer.fail(e.getMessage());note(e.getMessage()==null?"Не удалось начать восстановление":e.getMessage());}
+   }catch(Exception e){if(transfer!=null&&(TaskNavigator.current==null||!TaskNavigator.current.abortLaunch93(transfer,e.getMessage()==null?"Не удалось открыть QVALON":e.getMessage())))transfer.fail(e.getMessage());note(e.getMessage()==null?"Не удалось начать восстановление":e.getMessage());}
   });}
   @JavascriptInterface public String newBatchId(){return "local/"+java.util.UUID.randomUUID().toString();}
   @JavascriptInterface public void copyField(String label,String value){

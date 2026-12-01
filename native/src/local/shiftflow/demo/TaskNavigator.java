@@ -22,12 +22,14 @@ public final class TaskNavigator extends AccessibilityService{
  private boolean readbackComplete=false;
  private boolean leaveOpen=false;
  private FixtureRunner fixtureRunner;
- private BatchTransfer writer;
+ private volatile BatchTransfer writer;
  private ActualFixtureRunner actualFixture;
  private boolean startingWork,readbackReopened;
  private int transientWindow;
  private int stage,steps,backs,scrolls,loading,tabTries;
- private boolean refreshed,running,cleared,atTop;
+ private boolean refreshed,cleared,atTop;
+ private volatile boolean running;
+ private volatile String progress93="{\"status\":\"idle\"}";
  private int searchRound=1,stationary=0;
  private String lastViewport="";
  private long started,lockedSince;
@@ -56,10 +58,20 @@ public final class TaskNavigator extends AccessibilityService{
  boolean isActualFixture(String run){return actualFixture!=null&&actualFixture.running(run);}
  void cancelActualFixture(){if(actualFixture!=null)actualFixture.cancel();}
  boolean actualBusy(){return running&&writer!=null;}
+ String actualProgress93(){return actualBusy()?progress93:"{\"status\":\"idle\"}";}
+ boolean abortLaunch93(BatchTransfer transfer,String reason){
+  if(transfer==null||writer!=transfer||!running)return false;
+  finish(false,reason);return true;
+ }
+ private void publishProgress93(){
+  if(!actualBusy()){progress93="{\"status\":\"idle\"}";return;}
+  try{JSONObject p=new JSONObject();p.put("status",lockedSince!=0?"paused":"running");p.put("stage",stage);p.put("message",writer.phaseText);p.put("elapsedMs",Math.max(0,SystemClock.elapsedRealtime()-started));progress93=p.toString();}catch(Exception ignored){}
+ }
+
  boolean beginActual(BatchTransfer transfer)throws Exception{
   if(!Deployment.LIVE_ENABLED)throw new IllegalStateException("Демонстрационный режим");
   if(busy())return false;
-  transfer.preflight();begin(transfer.target());writer=transfer;return true;
+  transfer.preflight();begin(transfer.target());writer=transfer;publishProgress93();return true;
  }
  boolean beginFixture(String run){
   if(busy())return false;
@@ -77,7 +89,8 @@ public final class TaskNavigator extends AccessibilityService{
    JSONObject r=new JSONObject();r.put("status",ok?"verified":"error");r.put("message",msg);r.put("target",target);r.put("taskId",taskId);r.put("responseId",responseId);r.put("responseStatus",status);r.put("verifiedAt",System.currentTimeMillis());r.put("productName",product);r.put("productCount",productCount);r.put("productRequired",productRequired);r.put("liveFields",liveFields);r.put("readbackComplete",readbackComplete);r.put("searchRound",searchRound);r.put("stage",stage);result=r.toString();
   }catch(Exception e){result="{\"status\":\"error\"}";}
   writer=null;
-  if(!ok||!leaveOpen)try{startActivity(new Intent(this,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_SINGLE_TOP|Intent.FLAG_ACTIVITY_CLEAR_TOP));}catch(Exception e){}
+  progress93="{\"status\":\"idle\"}";
+  if((!ok||!leaveOpen)&&screenReady(this))try{startActivity(new Intent(this,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_SINGLE_TOP|Intent.FLAG_ACTIVITY_CLEAR_TOP));}catch(Exception e){}
  }
  private static String text(AccessibilityNodeInfo n){return n==null||n.getText()==null?"":n.getText().toString();}
  private static String number(String v){return v==null?"":v.replaceAll("[^0-9]","");}
@@ -208,10 +221,14 @@ public final class TaskNavigator extends AccessibilityService{
   stage=4;scrolls=0;loading=0;later();return true;
  }
  private void step(){
+  try{stepInner93();}catch(Exception e){finish(false,"Не удалось прочитать состояние QVALON. Повтори после сверки.");}finally{publishProgress93();}
+ }
+ private void stepInner93(){
   if(!running)return;
   if(!searchDate.equals(LocalDate.now(ZoneId.of("Europe/Moscow")))){finish(false,"Дата задачи изменилась");return;}
   if(writer!=null&&!screenReady(this)){
    if(lockedSince==0)lockedSince=SystemClock.elapsedRealtime();
+   if(TransferPace.lockTimedOut(lockedSince,SystemClock.elapsedRealtime())){finish(false,"Пауза блокировки превысила 10 минут. Разблокируй и продолжи после сверки.");return;}
    h.postDelayed(tick,1000);return;
   }
   if(lockedSince!=0){started+=Math.max(0,SystemClock.elapsedRealtime()-lockedSince);lockedSince=0;}

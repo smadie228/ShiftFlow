@@ -81,6 +81,7 @@ final class BatchTransfer {
  }
  private boolean makerSelected=false,makerBack=false;
  private int makerSearchWait=0;
+ private final TransferPace.ControlGate pickerGate=new TransferPace.ControlGate();
  private boolean recoveryResume=false;
  private boolean dailyCarry=false;
  private boolean blankPreflight=false;
@@ -316,7 +317,8 @@ final class BatchTransfer {
  }
  private static void require(boolean ok,String reason)throws Exception{if(!ok)throw new IllegalStateException(reason);}
  private void waitFor(String reason)throws Exception{if(++waits>(phase==4&&!fixture?55:20))throw new IllegalStateException(reason);}
- private void next(int n){phase=n;waits=0;}
+ private void next(int n){phase=n;waits=0;if(n==2||n==12)pickerGate.reset();}
+ private boolean oncePicker(String key,String reason){return pickerGate.allow(key,android.os.SystemClock.elapsedRealtime(),reason);}
  private String signature(JSONArray a)throws Exception{
   JSONArray seq=new JSONArray();for(int i=0;i<fields.length();i++){
    JSONObject expected=fields.getJSONObject(i),actual=a.getJSONObject(i);
@@ -488,6 +490,7 @@ final class BatchTransfer {
    waitFor("Выбранный изготовитель не вернулся в форму");return;
   }
   if(!wanted.equals(tx(search).trim())){
+   if(!oncePicker("maker-search","Поиск изготовителя не принял введённый текст"))return;
    require(set(search,wanted),"Не удалось найти изготовителя");makerSearchWait=0;waits=0;return;
   }
   if(makerSearchWait++<2)return;
@@ -525,15 +528,16 @@ final class BatchTransfer {
   require(!dateChosen&&visible!=null,"Месяц календаря не распознан");
   long diff=java.time.temporal.ChronoUnit.MONTHS.between(YearMonth.from(visible),YearMonth.from(wanted));
   require(diff!=0&&Math.abs(diff)<=48,"Дата вне поддерживаемого диапазона");
+  if(!oncePicker("month:"+YearMonth.from(visible),"Календарь не подтвердил переход на другой месяц"))return;
   require(click(one(r,diff>0?"android:id/next":"android:id/prev")),"Месяц недоступен");waits=0;
  }
  private void timeStep(AccessibilityNodeInfo r,LocalTime wanted)throws Exception{
   AccessibilityNodeInfo picker=one(r,"android:id/timePicker");
   if(picker==null){waitFor("Часы не открылись");return;}
   AccessibilityNodeInfo hour=one(r,"android:id/input_hour"),minute=one(r,"android:id/input_minute");
-  if(hour==null||minute==null){if(!click(one(r,"android:id/toggle_mode"))){waitFor("Ввод времени недоступен");return;}waits=0;return;}
-  if(!sameInt(tx(hour),wanted.getHour())){require(set(hour,String.format(Locale.ROOT,"%02d",wanted.getHour())),"Не удалось ввести часы");return;}
-  if(!sameInt(tx(minute),wanted.getMinute())){require(set(minute,String.format(Locale.ROOT,"%02d",wanted.getMinute())),"Не удалось ввести минуты");return;}
+  if(hour==null||minute==null){AccessibilityNodeInfo toggle=one(r,"android:id/toggle_mode");if(toggle==null||!toggle.isEnabled()){waitFor("Ввод времени недоступен");return;}if(!oncePicker("time-toggle","Часы не подтвердили переключение на ввод"))return;require(click(toggle),"Ввод времени недоступен");waits=0;return;}
+  if(!sameInt(tx(hour),wanted.getHour())){if(!oncePicker("time-hour","Часы не приняли значение"))return;require(set(hour,String.format(Locale.ROOT,"%02d",wanted.getHour())),"Не удалось ввести часы");return;}
+  if(!sameInt(tx(minute),wanted.getMinute())){if(!oncePicker("time-minute","Минуты не приняли значение"))return;require(set(minute,String.format(Locale.ROOT,"%02d",wanted.getMinute())),"Не удалось ввести минуты");return;}
   require(click(one(r,"android:id/button1")),"Подтверждение времени недоступно");next(3);
  }
  private static boolean sameInt(String s,int v){try{return Integer.parseInt(s.trim())==v;}catch(Exception e){return false;}}
@@ -641,10 +645,7 @@ final class BatchTransfer {
     require("СОХРАНИТЬ".equals(tx(save).trim().toUpperCase(RU)),"Кнопка сохранения не подтверждена");
     store("inflight","Все поля совпали. Сохраняю запись");require(pressSave(save),"Не удалось сохранить");next(4);return false;
    }
-   if(scanIndex==fields.length()){
-    if(phase==9){field=0;next(1);}else next(11);
-    return false;
-   }
+   for(int reads=0;reads<TransferPace.READ_SCAN_LIMIT&&scanIndex<fields.length();reads++){
    JSONObject f=fields.getJSONObject(scanIndex);String name=f.getString("label"),type=f.getString("type");
    phaseText=(phase==9?"Проверка формы: ":"Сверка перед сохранением: ")+name;
    AccessibilityNodeInfo q=visibleQuestion(list,scanIndex);if(q==null)return false;
@@ -653,7 +654,12 @@ final class BatchTransfer {
    if(phase==9&&resumePreflight)require(blankValue(v)||equal(type,v,f.getString("value")),"Незавершённая запись содержит другие значения");
    if(phase==9&&updating)require(equal(type,v,editOriginal.getString(scanIndex)),"Открытая запись изменилась до корректировки");
    if(phase==10)require(equal(type,v,f.getString("value")),"Не совпали значения перед сохранением");
-   scanIndex++;waits=0;return false;
+    scanIndex++;waits=0;
+   }
+   if(scanIndex==fields.length()){
+    if(phase==9){field=0;next(1);}else next(11);
+   }
+   return false;
   }
   if(phase==1||phase==3){
    AccessibilityNodeInfo list=one(r,"rvQuickSurveyQuestions");
@@ -665,7 +671,7 @@ final class BatchTransfer {
     else ok=equal(type,actual(q,type),v);
     if(!ok){waitFor("Поле не приняло точное значение");return false;}next(1);return false;
    }
-   if(field==fields.length()){scanIndex=0;next(10);return false;}
+   for(int reads=0;reads<TransferPace.READ_SCAN_LIMIT&&field<fields.length();reads++){
    JSONObject f=fields.getJSONObject(field);String type=f.getString("type"),v=canon(type,f.getString("value"));
    phaseText="Заполнение: "+f.getString("label");
    AccessibilityNodeInfo q=visibleQuestion(list,field);if(q==null)return false;
@@ -682,13 +688,17 @@ final class BatchTransfer {
    }else if(!equal(type,actual(q,type),v)){
     pickerPart="input";require(set(one(q,"etSurveyInput"),v),"Не удалось ввести поле");next(3);return false;
    }
-   field++;waits=0;return false;
+    field++;waits=0;
+   }
+   if(field==fields.length()){scanIndex=0;next(10);}
+   return false;
   }
   if(phase==4){
    phaseText="Проверка сохранённой записи";
    int[] c=count(r);
    if(!exactTitle(r,product)||one(r,"rvApplications")==null||c==null||c[0]!=baselineCount+(updating?0:1)||c[1]!=expectedTotal){waitFor("Сохранение не подтверждено счётчиком");return false;}
-   List<String> after=snapshot(r,expectedTotal);
+   List<String> after;
+   try{after=snapshot(r,expectedTotal);}catch(IllegalStateException e){if(TransferPace.partialReadback(e.getMessage())){waitFor("Ожидаю полные поля сохранённой партии");return false;}throw e;}
    for(String v:baseline)require(after.remove(v),"Существующая партия изменилась");
    if(after.size()!=1||!after.get(0).equals(signature(fields))){waitFor("Сохранённая запись пока не совпадает со значениями");return false;}
    store("saved",recovery()?"Исходная запись восстановлена в QVALON. Все четыре значения подтверждены обратным чтением.":"Сохранено в QVALON. Поля и количество записей подтверждены чтением.");saved=true;return true;
