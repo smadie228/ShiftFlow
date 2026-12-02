@@ -24,8 +24,12 @@ public final class VerifiedRoute95Test {
   check(!VerifiedRoute95.distinctIds("100","№100")&&!VerifiedRoute95.distinctIds("x100","200"),"strict distinct identifiers");
   VerifiedRoute95.ProductScan s=new VerifiedRoute95.ProductScan();
   check(s.next("a")==1&&s.next("b")==1,"forward on moving list");
-  check(s.next("b")==1&&s.next("b")==-1,"reverse once at unchanged end");
-  check(s.next("a")==-1&&s.next("a")==-1&&s.next("a")==0,"stop at other end");
+  check(s.next("b")==VerifiedRoute95.ProductScan.WAIT&&s.next("b")==VerifiedRoute95.ProductScan.WAIT&&s.next("b")==-1,"wait for new viewport before reversing once");
+  check(s.next("a")==-1&&s.next("a")==VerifiedRoute95.ProductScan.WAIT&&s.next("a")==VerifiedRoute95.ProductScan.WAIT&&s.next("a")==0,"wait and stop at other end");
+  check(VerifiedRoute95.shouldOpenAll(false,false,false),"open All once when needed");
+  check(!VerifiedRoute95.shouldOpenAll(true,false,false),"already selected tab untouched");
+  check(!VerifiedRoute95.shouldOpenAll(false,true,false),"today visible, no tab navigation");
+  check(!VerifiedRoute95.shouldOpenAll(false,false,true),"empty result never causes another tap");
   check(new VerifiedRoute95.ProductScan().next("")==0,"unknown viewport");
   s=new VerifiedRoute95.ProductScan();for(int i=0;i<42;i++)check(s.next("row"+i)==1,"bounded step "+i);
   check(s.next("another")==0,"hard scan bound");

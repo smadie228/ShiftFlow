@@ -10,7 +10,7 @@ window.Date=class extends OriginalDate{constructor(...a){super(...(a.length?a:[d
 window.confirm=()=>true;
 window.Native=new Proxy({
 readJournal:()=>demoJournal,readDraft:()=>'',saveJournal:s=>{demoJournal=s;return true;},liveEnabled:()=>false,actualTransferBusy:()=>false,transferScreenReady:()=>true,actualTransferState:()=> '{}',
-newBatchId:()=> 'local/'+crypto.randomUUID(),appVersion:()=> '9.5 · Demo',homeShortcutPinned:()=>true,readAppearance:()=>demoTheme,setAppearance:v=>{demoTheme=v;},readCashBook:()=>demoCash,saveCashBook:v=>{demoCash=v;return true;},cashPrivacy:()=>{},cashSchedule:()=>{},cashReminderStatus:()=>JSON.stringify({notifications:true,exact:true}),takeCashOpen:()=>false
+newBatchId:()=> 'local/'+crypto.randomUUID(),appVersion:()=> '9.6 · Demo',homeShortcutPinned:()=>true,readAppearance:()=>demoTheme,setAppearance:v=>{demoTheme=v;},readCashBook:()=>demoCash,saveCashBook:v=>{demoCash=v;return true;},cashPrivacy:()=>{},cashSchedule:()=>{},cashReminderStatus:()=>JSON.stringify({notifications:true,exact:true}),takeCashOpen:()=>false
 },{get:(o,k)=>o[k]||(()=> '')});
 </script>"""
 with tempfile.TemporaryDirectory(prefix='shiftflow-preview-') as tmp:
@@ -104,6 +104,23 @@ with tempfile.TemporaryDirectory(prefix='shiftflow-preview-') as tmp:
         js("manufacturerFields(a95).expiry.value='2025-01-15T08:30';persist(true);render()")
         assert js("[...$('list').querySelectorAll('button')].some(b=>b.textContent==='Перенести в QVALON')")
         print('PASS 9.5 zero button changes only stock, past-date verification and current-date transfer are distinct',flush=True)
+        # No rebuilding of an unchanged list or in-progress input on a status refresh.
+        js("""window.card96=$('list').querySelector('.product-card');
+        window.field96=card96.querySelector('input[type=number]');
+        field96.focus();window.old96=field96.value;field96.value='17';
+        refreshIdle96(true);window.nativeReturned();""")
+        assert js("card96.isConnected&&field96.isConnected&&document.activeElement===field96&&field96.value==='17'")
+        js("field96.value=old96;field96.blur();card96.open=false;refreshIdle96();window.nativeReturned()")
+        assert js("card96.isConnected&&$('list').querySelector('.product-card')===card96&&!card96.open")
+        print('PASS 9.6 status updates preserve open form, focus, pending input, and collapsed card identity',flush=True)
+        js("""window.cp96='';Native.saveTransferCheckpoint=v=>{cp96=v;return true;};
+        morningQueue={scope:'all',day:moscowNow().day,items:[{},{}],cursor:1,pending:true,absent:[]};
+        stopMorningQueue('Synthetic interruption');""")
+        assert js("morningQueue===null&&JSON.parse(cp96).cursor===1&&JSON.parse(cp96).pending===true")
+        js("morningQueue={scope:'all',day:moscowNow().day,items:[{}],cursor:1,pending:false,absent:[]};stopMorningQueue('Synthetic completion')")
+        assert js("morningQueue===null&&cp96===''")
+        assert js("sent94===0")
+        print('PASS interrupted queue retains checkpoint; completed queue clears it; no external launch',flush=True)
         ws.close()
     finally:
         browser.terminate()

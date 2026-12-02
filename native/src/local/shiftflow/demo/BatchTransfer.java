@@ -107,6 +107,10 @@ final class BatchTransfer {
  String task="",response="",phaseText="Ищу актуальную карточку";
  boolean started=false,saved=false;
  private int phase=0,field=0,waits=0,baselineCount,baselineTotal,expectedTotal;
+ private final TransferTiming96.Wait fieldWait96=new TransferTiming96.Wait();
+ private boolean readOnlyProgress96;
+ long nextDelay96(){return readOnlyProgress96?120L:450L;}
+ void pauseWait96(long duration){fieldWait96.pause(duration);}
  private boolean dateChosen=false;
  private String pickerPart="";
  private List<String> baseline=new ArrayList<>();
@@ -331,8 +335,12 @@ final class BatchTransfer {
   Bundle b=new Bundle();b.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,value);return n.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,b);
  }
  private static void require(boolean ok,String reason)throws Exception{if(!ok)throw new IllegalStateException(reason);}
- private void waitFor(String reason)throws Exception{if(++waits>(phase==4&&!fixture?55:20))throw new IllegalStateException(reason);}
- private void next(int n){phase=n;waits=0;if(n==2||n==12)pickerGate.reset();}
+ private void waitFor(String reason)throws Exception{
+  if(waits==0)fieldWait96.reset();waits++;
+  long limit=phase==4&&!fixture?TransferTiming96.READBACK_MS:phase==0?TransferTiming96.OPEN_MS:TransferTiming96.FIELD_MS;
+  if(fieldWait96.expired(phase+":"+field+":"+scanIndex,android.os.SystemClock.elapsedRealtime(),limit))throw new IllegalStateException(reason);
+ }
+ private void next(int n){phase=n;waits=0;fieldWait96.reset();if(n==2||n==12)pickerGate.reset();}
  private boolean oncePicker(String key,String reason){return pickerGate.allow(key,android.os.SystemClock.elapsedRealtime(),reason);}
  private String signature(JSONArray a)throws Exception{
   JSONArray seq=new JSONArray();for(int i=0;i<fields.length();i++){
@@ -558,6 +566,7 @@ final class BatchTransfer {
  private static boolean sameInt(String s,int v){try{return Integer.parseInt(s.trim())==v;}catch(Exception e){return false;}}
  /** True only after one new saved record, exact fields, and unchanged baseline are re-read. */
  boolean step(AccessibilityNodeInfo r,int count,int total,String taskId,String responseId,String responseStatus)throws Exception{
+  readOnlyProgress96=false;
   require(own(r)&&(fixture||day.equals(LocalDate.now(MSK).toString())),"Дата или приложение изменились");
   if(fixture)require(taskId.startsWith("TEST/")&&responseId.startsWith("TEST/"),"Тест вне стенда");
   else require(taskId.matches("№?\\s*\\d+")&&responseId.matches("№?\\s*\\d+")&&!taskId.equals(responseId),"Номера задачи не подтверждены");
@@ -679,7 +688,7 @@ final class BatchTransfer {
     scanIndex++;waits=0;
    }
    if(scanIndex==fields.length()){
-    if(phase==9){field=0;next(1);}else next(11);
+    if(phase==9){field=0;next(1);}else next(11);readOnlyProgress96=true;
    }
    return false;
   }
@@ -691,7 +700,7 @@ final class BatchTransfer {
     if("date".equals(pickerPart))ok=equal("date",tx(buttons(q).get(0)),v.substring(0,10));
     else if("time".equals(pickerPart))ok=tx(buttons(q).get(1)).trim().equals(v.substring(11));
     else ok=equal(type,actual(q,type),v);
-    if(!ok){waitFor("Поле не приняло точное значение");return false;}next(1);return false;
+    if(!ok){waitFor("Поле не приняло точное значение");return false;}next(1);readOnlyProgress96=true;return false;
    }
    for(int reads=0;reads<TransferPace.READ_SCAN_LIMIT&&field<fields.length();reads++){
    JSONObject f=fields.getJSONObject(field);String type=f.getString("type"),v=canon(type,f.getString("value"));
@@ -712,7 +721,7 @@ final class BatchTransfer {
    }
     field++;waits=0;
    }
-   if(field==fields.length()){scanIndex=0;next(10);}
+   if(field==fields.length()){scanIndex=0;next(10);readOnlyProgress96=true;}
    return false;
   }
   if(phase==4){

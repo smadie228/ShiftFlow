@@ -13,6 +13,12 @@ import org.json.*;
 
 public final class MainActivity extends Activity {
  private WebView web;
+ private final android.os.Handler returnHandler96=new android.os.Handler(android.os.Looper.getMainLooper());
+ private boolean resumed96;
+ private final Runnable returnCallback96=()->{
+  if(resumed96&&web!=null&&!isFinishing())web.evaluateJavascript("if(window.nativeReturned)window.nativeReturned();if(window.cashOpenFromNotification)window.cashOpenFromNotification()",null);
+ };
+ private void notifyReturn96(){returnHandler96.removeCallbacks(returnCallback96);if(resumed96)returnHandler96.postDelayed(returnCallback96,120);}
  private String pendingExport;
  private volatile boolean cashOpenPending;
  public static final String TARGET="com.mdaudit.qvalon.md";
@@ -48,8 +54,9 @@ public final class MainActivity extends Activity {
  private void transferStartError(String msg){if(web!=null)web.evaluateJavascript("if(window.nativeTransferStartError)window.nativeTransferStartError("+JSONObject.quote(msg)+")",null);note(msg);}
  private void note(String msg){new AlertDialog.Builder(this).setMessage(msg).setPositiveButton("ОК",null).show();}
  private void openTarget(){if(!Deployment.LIVE_ENABLED){note("Демо: рабочий QVALON отключён.");return;}Intent i=getPackageManager().getLaunchIntentForPackage(TARGET);if(i==null){note("QVALON не установлен или недоступен.");return;}try{startActivity(i);}catch(Exception e){note("Не удалось открыть QVALON.");}}
- @Override protected void onResume(){super.onResume();if(web!=null)web.evaluateJavascript("if(window.nativeReturned)window.nativeReturned();if(window.cashOpenFromNotification)window.cashOpenFromNotification()",null);}
- @Override protected void onNewIntent(Intent i){super.onNewIntent(i);if(i!=null&&i.getBooleanExtra("cashOpen",false)){cashOpenPending=true;i.removeExtra("cashOpen");}if(web!=null)web.evaluateJavascript("if(window.nativeReturned)window.nativeReturned();if(window.cashOpenFromNotification)window.cashOpenFromNotification()",null);}
+ @Override protected void onResume(){super.onResume();resumed96=true;notifyReturn96();}
+ @Override protected void onPause(){resumed96=false;returnHandler96.removeCallbacks(returnCallback96);super.onPause();}
+ @Override protected void onNewIntent(Intent i){super.onNewIntent(i);if(i!=null&&i.getBooleanExtra("cashOpen",false)){cashOpenPending=true;i.removeExtra("cashOpen");}notifyReturn96();}
  @Override public void onBackPressed(){web.evaluateJavascript("if(document.getElementById('cashScreen')?.classList.contains('open')){cashBack();true}else if(document.getElementById('morningScreen')?.classList.contains('open')){document.getElementById('closeMorning').click();true}else if(document.getElementById('historyScreen')?.classList.contains('open')){document.getElementById('closeHistory').click();true}else if(document.getElementById('planScreen')?.classList.contains('open')){document.getElementById('closePlan').click();true}else if(typeof shiftPage!=='undefined'&&shiftPage!=='home'){selectShiftPage('home');true}else{false}",v->{if(!"true".equals(v))super.onBackPressed();});}
  @Override protected void onActivityResult(int req,int res,Intent data){super.onActivityResult(req,res,data);
   if(req==10&&res==RESULT_OK&&data!=null&&data.getData()!=null){try(InputStream in=getContentResolver().openInputStream(data.getData())){String j=read(in,32*1024*1024);web.evaluateJavascript("window.nativeImportJson("+JSONObject.quote(j)+")",null);}catch(Exception e){note("Не удалось импортировать JSON.");}}

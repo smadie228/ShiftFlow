@@ -2,7 +2,7 @@
 
 **Мобильное рабочее пространство для ресторанной смены.**
 
-![Version](https://img.shields.io/badge/version-9.5-4169e1?style=flat-square) ![Android](https://img.shields.io/badge/Android-8.0%2B-4169e1?style=flat-square) ![Java](https://img.shields.io/badge/Java-8%2B-4169e1?style=flat-square) ![Data](https://img.shields.io/badge/data-demo-64748b?style=flat-square)
+![Version](https://img.shields.io/badge/version-9.6-4169e1?style=flat-square) ![Android](https://img.shields.io/badge/Android-8.0%2B-4169e1?style=flat-square) ![Java](https://img.shields.io/badge/Java-8%2B-4169e1?style=flat-square) ![Data](https://img.shields.io/badge/data-demo-64748b?style=flat-square)
 
 ShiftFlow объединяет учёт продукции и закрытие кассы. Интерфейс рассчитан на ежедневную работу с телефона, поддерживает светлую и тёмную темы и адаптируется к широкому экрану.
 
@@ -85,7 +85,7 @@ node tests/test_cash.js
 python scripts/build_demo.py
 ```
 
-Сборка запускает Java-тесты и создаёт `build/ShiftFlow-v9.5-demo.apk`. При первом запуске генерируется отдельный локальный ключ только для демонстрационной сборки. Артефакты и ключ не включаются в Git.
+Сборка запускает Java-тесты и создаёт `build/ShiftFlow-v9.6-demo.apk`. При первом запуске генерируется отдельный локальный ключ только для демонстрационной сборки. Артефакты и ключ не включаются в Git.
 
 Демонстрационное приложение имеет отдельный идентификатор `local.shiftflow.demo`. Оно не заменяет установленное рабочее приложение. Изолированные проверки форм доступны в настройках; служба специальных возможностей ограничена пакетом демонстрационного приложения.
 
