@@ -1,0 +1,32 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),crypto=require('crypto');
+const html=fs.readFileSync('native/assets/index.html','utf8');
+const model=html.split('// MODEL_START')[1].split('// MODEL_END')[0];
+const ctx={Intl,Date,structuredClone,console,assert};vm.createContext(ctx);
+vm.runInContext(model+String.raw`
+const t={day:'2026-12-02',minute:'2026-12-02T12:00'};
+const make=(made,end,type='datetime-local',qty='4')=>{const fields=[{label:'Дата изготовления',type:made.includes('T')?'datetime-local':'date',value:made},{label:'Срок годности производителя',type,value:end},{label:'Количество пакетов',type:'number',value:qty}];return {schema:fields.map(({label,type})=>({label,type})),batches:[{fields,updated:t.day,checked:'',recordId:'source/test/0'}],absent:''}};
+const sample=(made,end,type,qty)=>storageArt99(make(made,end,type,qty),t,'');
+assert.equal(sample('2026-12-02T11:00','2026-12-12T11:00').stage,'ample');
+assert.equal(sample('2026-11-28T12:00','2026-12-08T12:00').stage,'normal');
+assert.equal(sample('2026-11-26T12:00','2026-12-06T12:00').stage,'late');
+assert.equal(sample('2026-11-23T12:00','2026-12-03T11:00').stage,'soon');
+assert.equal(sample('2026-12-01T10:00','2026-12-02T15:00').stage,'today');
+assert.equal(sample('2026-12-01T10:00','2026-12-02T12:00').stage,'expired');
+assert.equal(sample('2026-12-01','').stage,'unknown');
+assert.equal(sample('2026-12-01','2026-12-02','date').stage,'today');
+assert.equal(sample('2026-12-01','2026-12-02','date').percent,null);
+assert.equal(sample('2026-12-01','2026-12-04T10:00').percent,null);
+assert.equal(sample('2026-12-01','2026-12-04T10:00','datetime-local','0').stage,'late');
+assert.equal(sample('2026-12-01','2026-12-01T10:00','datetime-local','0').stage,'expired');
+const p=make('2026-11-25T12:00','2026-12-10T12:00');p.batches.push(make('2026-12-01T10:00','2026-12-02T15:00').batches[0]);const before=JSON.stringify(p);
+assert.equal(storageArt99(p,t).stage,'today');assert.equal(JSON.stringify(p),before);assert.equal(expiryMatches99(p,t,'','soon'),true);
+p.batches[1].fields[1].value='';assert.equal(storageArt99(p,t).stage,'unknown');assert.equal(expiryMatches99(p,t,'','soon'),false);
+p.absent=t.day;assert.equal(storageArt99(p,t).label,'Нет остатка');
+assert.equal(stepQuantity99('1.5',1),'2.5');assert.equal(stepQuantity99('1.5',-1),'0.5');assert.equal(stepQuantity99('0.5',-1),null);assert.equal(stepQuantity99('0',-1),null);assert.equal(stepQuantity99('',1),'1');assert.equal(stepQuantity99('abc',1),null);assert.equal(stepQuantity99('999999999',1),null);
+console.log('PASS seven storage stages, date-only today, no invented percentage, multiple batches, absent and exact quantity steps');
+`,ctx);
+new Function(html.match(/<script>([\s\S]*?)<\/script>/)[1]);
+const assets=fs.readdirSync('native/assets/product99',{withFileTypes:true}).filter(x=>x.isDirectory());
+assert.equal(assets.length,22);
+const hashes=new Set();for(const a of assets){const files=fs.readdirSync('native/assets/product99/'+a.name);assert.equal(files.length,7);for(const f of files){const b=fs.readFileSync('native/assets/product99/'+a.name+'/'+f);assert.equal(b.toString('ascii',0,4),'RIFF');hashes.add(crypto.createHash('sha256').update(b).digest('hex'));}}
+assert.equal(hashes.size,154);console.log('PASS 154 distinct offline WebP variants and JS syntax');

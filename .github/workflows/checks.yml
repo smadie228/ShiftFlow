@@ -13,6 +13,7 @@ jobs:
       - run: node tests/test_products.js
       - run: node tests/test_cash.js
       - run: node tests/test_forest98.js
+      - run: node tests/test_storage99.js
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

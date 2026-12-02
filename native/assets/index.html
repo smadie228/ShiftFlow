@@ -633,13 +633,137 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--mint);outline
 @media(min-width:650px){#calendar98{inset:50% auto auto 50%;transform:translate(-50%,-50%);margin:0;max-height:calc(100vh - 40px)}}
 @media(max-width:355px){.forest-hero98{min-height:102px;padding:13px 12px}.forest-copy98 h2{font-size:22px}.calendar-body98{padding:9px}.cal-grid98{gap:2px}.cal-nav98{gap:4px;grid-template-columns:36px minmax(0,1fr) 66px 36px}#calGrid98 button{min-height:36px}}
 @media(prefers-reduced-motion:reduce){.forest-hero98>img{transition:none!important}}
+
+/* 9.9 — Sapphire Forest: quiet, matte surfaces; all depth belongs to the artwork. */
+:root{--bg:#0e1924;--card:#152431;--edge:#2b3d4d;--fg:#edf3f8;--mut:#b5c5d3;--sub:#9db0c1;--field:#1b2c3b;--surface:#233747;--soft:#263e51;--accent:#8cb9df;--accent-ink:#102638;--on-accent:#102638;--mint:#a8cee9;--good:#9cdbbc;--good-bg:#223e37;--warn:#f0c17f;--warn-bg:#3e3427;--bad:#ffafb4;--bad-bg:#402c35;--nav-bg:#152431;--hero-bg:#152431;--hero-border:#47647c;--shadow:none;--line:#283c4c}
+html[data-theme="light"]{--bg:#edf2f5;--card:#ffffff;--edge:#d5e0e7;--fg:#182c3a;--mut:#4f6474;--sub:#607688;--field:#f0f5f7;--surface:#e6edf2;--soft:#dce9f2;--accent:#285a7a;--accent-ink:#fff;--on-accent:#fff;--mint:#285a7a;--good:#236447;--good-bg:#e1f1e8;--warn:#805015;--warn-bg:#fff0d9;--bad:#a42e40;--bad-bg:#fbe7eb;--nav-bg:#fff;--hero-bg:#fff;--hero-border:#b6cedf;--shadow:none;--line:#dce5eb}
+body{background:var(--bg);color:var(--fg);font:15px/1.48 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.panel,details,button,input,select,.logo,.product-art94,.cash-footer,.cash-panel,.forest-hero98,.shift-nav,#calendar98,.report-metric,.search-field,.theme-option{box-shadow:none!important}
+button,input:not([type=checkbox]),select{border-radius:11px}
+button.primary,#calGrid98 button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:transparent}
+button:active{filter:none;opacity:.85}
+button:disabled{opacity:.42}
+.panel,details,.cash-panel,.report-metric{border-radius:15px}
+.panel h2,.shift-page>.panel h2,.cash-panel h2{font-size:19px;font-weight:690;letter-spacing:-.4px}
+.page-title{font-size:27px;font-weight:730;letter-spacing:-.7px}
+.shift-nav{backdrop-filter:none;background:var(--nav-bg);border-color:var(--edge)}
+.shift-nav button{min-height:57px;border-radius:10px;font-size:11px}
+.shift-nav button[aria-current="page"]{background:var(--soft);color:var(--mint)}
+.shift-nav button svg{stroke-width:1.75}
+.scene94,.scene94 h1,.scene94 h2,.scene94 h3,.scene94 .routine-label92,.scene94 .home-routine-numbers92,.scene94 #homeTransferText91,.scene94 small,.scene94 p,.scene94 .shift-kicker{text-shadow:none}
+.scene94{border-radius:15px!important;border-color:#36536b!important}
+#shiftHome .home-grid92>.panel.scene94{border-color:#36536b!important}
+#shiftHome .home-grid92>.panel.scene94 button:not(.primary){background:#233e51!important;color:#f0f5fa!important;border:1px solid #536e84!important}
+#shiftHome .home-grid92>.panel.scene94 button.primary{background:#a5c9e3!important;color:#102638!important;border:1px solid transparent!important}
+#shiftHome button.scene94:active,.home-grid92 .scene94 button:active{transform:none}
+.forest-hero98{border-radius:15px}
+.cash-segment button[aria-pressed=true]{background:var(--soft);color:var(--fg)}
+.cash-footer{background:var(--nav-bg);border:1px solid var(--edge)}
+.cash-shell,.plan-shell,.cash-top,.plan-top{background:var(--bg)}
+#calendar98{border-radius:18px;border:1px solid var(--edge)}
+#calGrid98 button{min-height:40px}
+#productArea .bulk-panel{background:var(--card)!important;border-color:var(--edge)!important;padding:13px!important}
+#productArea .bulk-panel .scene-band94{min-height:86px;padding:12px 14px;margin:0 0 11px;border:0}
+#productArea .bulk-panel .scene-band94 h2{font-size:24px;letter-spacing:-.6px}
+#productArea .bulk-panel .scene-band94 p{font-size:12px}
+#productArea .bulk-title92 h2{font-size:16px}
+#productArea .transfer-metrics91 strong{font-size:23px}
+#productArea .transfer-metrics91 small{font-size:11px}
+#productArea .bulk-panel .transfer-overview91{margin:8px 0}
+#productArea .section-head{margin:20px 2px 6px}
+#productArea .section-head h2{font-size:22px;letter-spacing:-.4px}
+#productArea .product-controls{padding:7px 0 9px;margin:0;background:var(--bg);border-bottom:1px solid var(--edge)}
+#productArea .search-field{background:var(--card);border-radius:11px}
+#productArea .search-field input{min-height:46px;font-size:15px}
+#productArea .product-filters{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:1px 1px 3px;scrollbar-width:none}
+#productArea .product-filters button{flex:0 0 auto;min-width:0;min-height:42px;width:auto;padding:7px 10px;background:var(--card);border-color:var(--edge);border-radius:9px;font-size:12px;white-space:nowrap;flex-wrap:nowrap}
+#productArea .product-filters button[aria-pressed=true]{background:var(--soft);color:var(--mint);border-color:var(--hero-border)}
+#productArea .filter-count{font-size:11px}
+#productArea .list-switch92{display:flex;align-items:center;gap:7px;margin:5px 0}
+#productArea .list-switch92 button{min-height:40px;flex:1;min-width:0;font-size:12px}
+#sortProducts99{width:128px;max-width:45%;min-height:40px;font-size:12px;flex-shrink:0;padding:7px}
+#productArea .product-list-meta{margin-top:5px;font-size:12px}
+#productArea .product-list-meta button{min-height:34px}
+#list{border:0;border-radius:0;background:none;display:grid;gap:8px;overflow:visible;margin-top:8px}
+#list>.product-card,#list>.product-card:last-child{margin:0;padding:12px;border:1px solid var(--edge);border-radius:14px;background:var(--card);overflow-anchor:auto;scroll-margin-top:185px}
+#list>.product-card[open]{border-color:var(--hero-border);background:var(--card)}
+#list>.product-card>summary{min-height:100px;align-items:center;gap:11px;font-weight:400}
+#list>.product-card>summary:after{font-size:22px;flex:0 0 14px;color:var(--sub)}
+#list>.product-card>summary .product-art94{width:88px;height:88px;flex:0 0 88px;border-radius:10px;border:0;background-color:#102639}
+#list>.product-card>summary .card-name{min-width:0}
+#list .product-title-row{display:block}
+#list .product-title-row .product-name{font-size:16px;font-weight:700;line-height:1.25;letter-spacing:-.2px;margin:0 0 6px;overflow-wrap:anywhere;hyphens:auto}
+#list .expiry-chip{display:inline-block;white-space:normal;max-width:100%;font-size:11px;font-weight:650;padding:3px 7px;border-radius:6px;line-height:1.35;color:var(--mut);background:var(--surface)}
+#list .expiry-chip.ok{background:var(--good-bg);color:var(--good)}
+#list .expiry-chip.soon99,#list .expiry-chip.today99,#list .expiry-chip.late99{background:var(--warn-bg);color:var(--warn)}
+#list .expiry-chip.expired{background:var(--bad-bg);color:var(--bad)}
+#list .expiry-chip.empty{background:var(--surface);color:var(--mut)}
+#list .product-stock-line{font-size:13px;font-weight:650;margin:5px 0 0;color:var(--fg)}
+#list .product-sub{font-size:12px;line-height:1.4;margin:3px 0 0}
+#list .product-transfer-line91{font-size:12px;font-weight:500;line-height:1.35;margin:6px 0 0;white-space:normal}
+#list .product-transfer-line91.saved{color:var(--good)}
+#list .product-transfer-line91.blocked,#list .product-transfer-line91.retry{color:var(--warn)}
+.storage-detail99{display:block;font-size:11px;line-height:1.4;margin:3px 0 0;color:var(--mut)}
+.storage-meter99{display:flex;align-items:center;gap:6px;margin:5px 0 0;font-size:10px;font-weight:600;color:var(--mut)}
+.storage-meter99[hidden],.storage-detail99[hidden]{display:none!important}
+.storage-track99{flex:1;display:block;height:4px;overflow:hidden;border-radius:4px;background:var(--surface)}
+.storage-track99>i{display:block;height:100%;border-radius:4px;background:var(--good)}
+.product-card[data-storage99=late] .storage-track99>i,.product-card[data-storage99=soon] .storage-track99>i,.product-card[data-storage99=today] .storage-track99>i{background:var(--warn)}
+.product-card[data-storage99=expired] .storage-track99>i{background:var(--bad)}
+#list .product-card .batch{margin:13px 0 0;border:1px solid var(--edge);border-radius:12px;padding:12px;background:var(--bg)}
+#list .product-card .batch>small{font-size:13px;font-weight:700;margin:0 0 7px}
+#list .product-card .fields{gap:7px 9px}
+#list .product-card .fields label{font-size:13px}
+#list .product-card .fields input{min-height:48px;border-radius:9px;font-size:16px}
+.quantity-step99{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:5px;margin:5px 0 0;align-items:center}
+#list .quantity-step99 input{margin:0;min-width:0;text-align:center;padding:6px}
+#list .quantity-step99 button{width:46px;min-height:48px;margin:0;padding:0;border-radius:9px;font-size:22px;background:var(--surface);border-color:var(--edge);color:var(--fg)}
+#list .batch-edit{border-radius:10px}
+#list .transfer-action .primary{min-height:48px}
+@media(max-width:355px){#list>.product-card{padding:10px}#list>.product-card>summary{gap:9px}#list>.product-card>summary .product-art94{width:72px;height:72px;flex-basis:72px}#list .product-name{font-size:15px}#sortProducts99{width:104px}#productArea .product-filters button{min-width:0;flex-basis:auto}}
+@media(min-width:650px){#list>.product-card>summary .product-art94{width:108px;height:108px;flex-basis:108px}#list>.product-card>summary{min-height:108px}#list .product-title-row .product-name{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.product-art94,.forest-hero98>img,.shift-page.enter93{animation:none!important;transition:none!important}}
+
+/* Keep every filter visible and give the product name its full text column. */
+#productArea .product-filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible;gap:4px;padding:1px 0 3px}
+#productArea .product-filters button{min-width:0;width:100%;min-height:44px;font-size:11px;padding:5px 1px;flex-direction:column;justify-content:center;gap:1px;border-radius:8px;line-height:1.15}
+#productArea .product-filters .filter-count{font-size:12px;line-height:1.1;font-weight:650}
+#list>.product-card .product-title-row{display:block;width:100%}
+#list>.product-card .product-title-row .product-name{display:block;width:100%;margin:0 0 3px;word-break:normal;overflow-wrap:break-word;hyphens:auto}
+#list>.product-card>summary{align-items:center;min-height:100px;gap:12px}
+#list>.product-card .storage-row99{display:flex;align-items:center;gap:4px 7px;flex-wrap:wrap;margin:5px 0 0}
+#list>.product-card .storage-row99 .expiry-chip{font-size:11px;padding:3px 6px}
+#list>.product-card .storage-row99 .storage-detail99{font-size:11px;margin:0;color:var(--mut);flex:0 1 auto}
+#list>.product-card .product-stock-line{margin:4px 0 0}
+#list>.product-card .product-sub{margin:2px 0 0}
+#list>.product-card .product-transfer-line91{font-size:12px;margin:5px 0 0}
+#list>.product-card>summary .product-art94{width:84px;height:84px;flex-basis:84px}
+#list>.product-card .quantity-step99{margin-top:5px}
+#productArea .bulk-panel{padding:10px!important}
+#productArea .bulk-panel .scene-band94{min-height:74px;padding:10px 12px;margin-bottom:8px}
+#productArea .bulk-panel .scene-band94 h2{font-size:23px}
+#productArea .bulk-panel .transfer-overview91{margin:5px 0}
+#productArea .transfer-metrics91>*{padding:5px 6px;min-height:46px}
+#productArea .transfer-metrics91 strong{font-size:22px}
+#productArea .transfer-metrics91 small{font-size:10px}
+#productArea #overviewNext91{font-size:11px;line-height:1.35;margin:5px 0}
+#productArea .bulk-title92 .shift-kicker{font-size:10px}
+#productArea #bulkMore92 summary{min-height:36px;font-size:12px}
+#productArea .bulk-panel .primary{min-height:44px}
+#productArea .section-head{margin:13px 2px 4px}
+#productArea .product-controls{padding-top:5px;padding-bottom:7px}
+#productArea .product-list-meta{margin-top:3px}
+#productArea .product-list-meta button{min-height:30px}
+#productArea .list-switch92 button,#sortProducts99{min-height:44px}
+@media(max-width:355px){#list>.product-card>summary{gap:9px}#list>.product-card>summary .product-art94{width:68px;height:68px;flex-basis:68px}#productArea .product-filters button{font-size:10px;min-width:0}}
+@media(min-width:650px){#list>.product-card>summary .product-art94{width:104px;height:104px;flex-basis:104px}#list>.product-card .product-title-row .product-name{font-size:17px}}
 </style></head><body><main>
-<div class="hero"><div class="logo"><svg viewBox="0 0 108 108" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M46 26H62M43 26V21H65V26M65 26H76Q81 26 81 31V52M63 83H32Q27 83 27 78V31Q27 26 32 26H43M37 42L41 46L47 38M54 43H69M37 57L41 61L47 53M54 58H65M37 72L41 76L47 68"/><path fill="#9bd9bd" stroke="none" d="M62 84C62 68 72 59 88 58C88 72 80 84 62 84Z"/><path stroke="#10283e" stroke-width="3" d="M64 82Q74 73 83 64"/></svg></div><div class="hero-meta"><div class="kicker">ДЕМО · УЧЕБНЫЕ ДАННЫЕ</div><h1>ShiftFlow</h1><div id="appVersion" class="app-version" aria-label="Версия приложения">Версия 9.8 · Demo</div><p class="muted subtitle">УПРАВЛЕНИЕ СМЕНОЙ</p></div><div class="hero-date"><strong id="heroDate">—</strong>МСК</div><button id="themeQuick92" class="icon92" type="button" aria-label="Переключить тему"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button></div>
+<div class="hero"><div class="logo"><svg viewBox="0 0 108 108" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M46 26H62M43 26V21H65V26M65 26H76Q81 26 81 31V52M63 83H32Q27 83 27 78V31Q27 26 32 26H43M37 42L41 46L47 38M54 43H69M37 57L41 61L47 53M54 58H65M37 72L41 76L47 68"/><path fill="#9bd9bd" stroke="none" d="M62 84C62 68 72 59 88 58C88 72 80 84 62 84Z"/><path stroke="#10283e" stroke-width="3" d="M64 82Q74 73 83 64"/></svg></div><div class="hero-meta"><div class="kicker">ДЕМО · УЧЕБНЫЕ ДАННЫЕ</div><h1>ShiftFlow</h1><div id="appVersion" class="app-version" aria-label="Версия приложения">Версия 9.9 · Demo</div><p class="muted subtitle">УПРАВЛЕНИЕ СМЕНОЙ</p></div><div class="hero-date"><strong id="heroDate">—</strong>МСК</div><button id="themeQuick92" class="icon92" type="button" aria-label="Переключить тему"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button></div>
 <p class="notice" style="border:1px solid var(--edge);padding:10px 12px;border-radius:12px">Демонстрационный проект. Все партии вымышлены. Перенос в рабочий QVALON отключён.</p><p id="storageWarning" class="notice" hidden></p><section id="shiftHome" class="shift-page"><section id="forestHero98" class="forest-hero98" data-scene94="transfer" aria-label="Твоя смена">
 <img id="forestImageA98" alt="" aria-hidden="true" decoding="async"><img id="forestImageB98" alt="" aria-hidden="true" decoding="async">
 <div class="forest-copy98"><small id="forestClock98" class="forest-clock98">Лесное оформление</small><h2 class="page-title">Твоя смена</h2><p>Рабочие задачи и состояние рутины.</p></div>
 <button type="button" id="forestAutoReturn98" hidden>Вернуть авто</button></section><div class="home-status91"><button id="homeTransfer91" class="scene94" data-scene94="transfer" type="button" aria-label="Состояние переноса"><span class="routine-label92"><span>Рутина · QVALON</span><span aria-hidden="true">›</span></span><span class="home-routine-numbers92"><strong id="homeVerified92">—</strong><small>подтверждено партий</small></span><span class="progress"><i id="homeProgress92" style="width:0%"></i></span><span id="homeTransferText91">Проверить текущую рутину</span></button></div><h3 class="section-label92">Рабочие задачи</h3><div class="home-grid92"><section class="panel shift-module scene94" data-scene94="morning" id="morningHome"><div class="module-head92"><span class="module-icon92 module-art93 art-fridge93" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 10h14M9 6v2m0 5v4"/></svg></span><div><h2>Утренний учёт</h2><span class="shift-kicker">Холодильник · 7 продуктов</span></div></div><p id="morningTarget" class="muted"></p><p id="morningProgress" class="shift-progress"></p><div class="morning-segments" id="morningSegments" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button type="button" id="openMorning" class="primary">Начать утренний учёт</button></section><section class="panel cash-home scene94" data-scene94="cash"><div class="cash-home-head"><span class="shift-mark module-art93 art-cash93" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M7 15h3m4 0h3"/></svg></span><div><span class="shift-kicker">КАССА · ЛОКАЛЬНО</span><h2>Закрытие смены</h2><p id="cashHomeStatus">Подсчёт наличных и размен</p></div></div><button type="button" id="cashHome" class="primary">Открыть кассу</button></section><section class="panel shift-module scene94" data-scene94="transfer" id="nightHome" hidden><div class="module-head92"><span class="module-icon92" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h15l-4-4m4 4-4 4M20 17H5l4-4m-4 4 4 4"/></svg></span><div><h2>Перенос учёта</h2><span class="shift-kicker">Утренние партии · QVALON</span></div></div><p id="nightTarget" class="muted"></p><button type="button" id="openNight" class="primary">Перенести утренний учёт в QVALON</button><button class="primary" type="button" id="nightSend" hidden>Перенести все партии в QVALON</button><button type="button" id="nightReview" hidden>Открыть подготовленные партии</button><p id="nightQueueStatus" class="notice" role="status"></p><button type="button" id="stopNightQueue" hidden>Остановить после текущей партии</button></section><section class="panel scene94" data-scene94="timers" id="nightEmpty"><div class="night-empty-line"><span class="shift-mark" aria-hidden="true">☾</span><div><h2>Ночной перенос</h2><p>Появится после сохранения вчерашней сверки.</p></div></div></section></div><h3 class="section-label92">Быстрый доступ</h3><div class="home-quick"><button id="homeBulk" class="scene94" data-scene94="transfer" type="button"><span class="quick-art93 module-art93 art-task93" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h14l-4-4m4 4-4 4M20 17H6l4-4m-4 4 4 4"/></svg></span><span>Перенос<small>Все продукты</small></span></button><button type="button" id="reportLast" class="scene94" data-scene94="reports"><span class="quick-art93 module-art93 art-report93" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16v-5m5 5V7m5 9V3"/></svg></span><span>Отчёты<small>Сверки курицы</small></span></button><button type="button" id="homeHistory91" class="scene94" data-scene94="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 6.7M3 12V6m0 6h6M12 7v5l4 2"/></svg><span>История</span></button></div><section class="panel" id="routineOverview"><h2 id="today">Дата МСК</h2><div class="metric"><button type="button" id="metricValid" class="metric-link"><strong id="ready">0</strong><small>Срок действителен</small></button><button type="button" id="metricExpired" class="metric-link"><strong id="update" class="warn">0</strong><small>Срок истёк</small></button><button type="button" id="metricUnknown" class="metric-link"><strong id="remaining">0</strong><small>Уточнить / нет остатка</small></button></div><div class="progress"><i id="bar" style="width:0%"></i></div><p class="notice">Цвет карточки показывает срок по этикетке, а не результат переноса.</p><button id="openProducts" type="button">Открыть все продукты ›</button></section>
-</section><section id="productArea" class="shift-page" hidden><section class="panel bulk-panel"><div class="scene94 scene-band94" data-scene94="transfer"><h2>Рутина</h2><p>Проверка и перенос партий</p></div><div class="bulk-title92"><h2>Общий перенос</h2><span class="shift-kicker">Текущая рутина</span></div><div class="transfer-overview91"><div class="transfer-metrics91"><div><strong id="overviewTotal91">—</strong><small>Подтверждено партий</small></div><button type="button" id="overviewReadyButton92"><strong id="overviewReady91">—</strong><small>К переносу ›</small></button><button id="overviewBlockedButton91" type="button"><strong id="overviewBlocked91">—</strong><small>Уточнить позиций ›</small></button></div><div class="progress"><i id="overviewProgress91" style="width:0%"></i></div><p id="overviewNext91" role="status">Статус по журналу проверок.</p><div id="transferActivity93" class="transfer-activity93" hidden><span class="activity-dot93" aria-hidden="true"></span><span id="transferPhase93"></span></div></div><div class="access-hold94" id="accessHold94" role="status" hidden><div id="accessMessage94"></div><button id="accessReview94" type="button">Проверить состояние доступа</button></div><div id="bulkMainActions92"><button id="bulkResume89" type="button" hidden>Продолжить неподтверждённые</button><button id="bulkTransfer" type="button" class="primary">Перенести все в QVALON</button><p id="bulkStatus" role="status" class="notice"></p></div><details id="bulkMore92" class="bulk-secondary92"><summary>Подробности и повторная сверка</summary><div id="bulkExtraActions92"></div><button id="overviewHelp91" type="button">Состав очереди и причины пропуска</button><details id="bulkPreview" class="batch-more" hidden></details><p class="plan-small">При блокировке телефона перенос приостанавливается до разблокировки.</p></details><button id="bulkStop" type="button" hidden>Остановить после текущей партии</button></section><nav class="day-tabs" hidden><button class="tab-active" type="button" id="todayTab">Сегодня</button><button type="button" id="historyTab">Прошлое заполнение <span id="historyCount"></span></button></nav><div class="plan-cta" hidden><button class="primary" id="previewPlan">Просмотреть план всех продуктов</button></div><div class="priority" id="priority" hidden><strong id="priorityTitle">Сроки годности</strong><p id="priorityText"></p><button id="priorityAction">Показать просроченные</button></div><div class="section-head"><h2>Продукты</h2><small id="totalProducts"></small></div><div class="product-controls"><div class="toolbar"><div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="query" aria-label="Поиск продукта" placeholder="Найти продукт" autocomplete="off" enterkeyhint="search"><button type="button" id="clearQuery86" aria-label="Очистить поиск" hidden>×</button></div><select id="view" hidden aria-label="Фильтр сроков"><option value="all">Все продукты</option><option value="valid">Срок не истёк</option><option value="expired">Срок истёк</option><option value="unknown">Уточнить срок</option></select></div><div class="product-filters" id="productFilters86" aria-label="Фильтры по срокам"><button type="button" data-view="all" aria-pressed="true">Все <span class="filter-count"></span></button><button type="button" data-view="valid" aria-pressed="false">По сроку <span class="filter-count"></span></button><button type="button" data-view="expired" aria-pressed="false">Истекли <span class="filter-count"></span></button><button type="button" data-view="unknown" aria-pressed="false">Уточнить <span class="filter-count"></span></button></div><div class="list-switch92"><button id="pendingFilter92" type="button" aria-pressed="false">Только неподтверждённые</button></div><div class="product-list-meta"><span id="visibleCount86"></span><button type="button" id="collapseProducts86" hidden>Свернуть все</button></div></div>
+</section><section id="productArea" class="shift-page" hidden><section class="panel bulk-panel"><div class="scene94 scene-band94" data-scene94="transfer"><h2>Продукты</h2><p>Остатки, сроки и перенос партий</p></div><div class="bulk-title92"><h2>Общий перенос</h2><span class="shift-kicker">Текущая рутина</span></div><div class="transfer-overview91"><div class="transfer-metrics91"><div><strong id="overviewTotal91">—</strong><small>Подтверждено партий</small></div><button type="button" id="overviewReadyButton92"><strong id="overviewReady91">—</strong><small>К переносу ›</small></button><button id="overviewBlockedButton91" type="button"><strong id="overviewBlocked91">—</strong><small>Уточнить позиций ›</small></button></div><div class="progress"><i id="overviewProgress91" style="width:0%"></i></div><p id="overviewNext91" role="status">Статус по журналу проверок.</p><div id="transferActivity93" class="transfer-activity93" hidden><span class="activity-dot93" aria-hidden="true"></span><span id="transferPhase93"></span></div></div><div class="access-hold94" id="accessHold94" role="status" hidden><div id="accessMessage94"></div><button id="accessReview94" type="button">Проверить состояние доступа</button></div><div id="bulkMainActions92"><button id="bulkResume89" type="button" hidden>Продолжить неподтверждённые</button><button id="bulkTransfer" type="button" class="primary">Перенести все в QVALON</button><p id="bulkStatus" role="status" class="notice"></p></div><details id="bulkMore92" class="bulk-secondary92"><summary>Подробности и повторная сверка</summary><div id="bulkExtraActions92"></div><button id="overviewHelp91" type="button">Состав очереди и причины пропуска</button><details id="bulkPreview" class="batch-more" hidden></details><p class="plan-small">При блокировке телефона перенос приостанавливается до разблокировки.</p></details><button id="bulkStop" type="button" hidden>Остановить после текущей партии</button></section><nav class="day-tabs" hidden><button class="tab-active" type="button" id="todayTab">Сегодня</button><button type="button" id="historyTab">Прошлое заполнение <span id="historyCount"></span></button></nav><div class="plan-cta" hidden><button class="primary" id="previewPlan">Просмотреть план всех продуктов</button></div><div class="priority" id="priority" hidden><strong id="priorityTitle">Сроки годности</strong><p id="priorityText"></p><button id="priorityAction">Показать просроченные</button></div><div class="section-head"><h2>Список продуктов</h2><small id="totalProducts"></small></div><div class="product-controls"><div class="toolbar"><div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="query" aria-label="Поиск продукта" placeholder="Найти продукт" autocomplete="off" enterkeyhint="search"><button type="button" id="clearQuery86" aria-label="Очистить поиск" hidden>×</button></div><select id="view" hidden aria-label="Фильтр сроков"><option value="all">Все продукты</option><option value="valid">Срок не истёк</option><option value="soon">Скоро истекает</option><option value="expired">Срок истёк</option><option value="unknown">Уточнить срок</option></select></div><div class="product-filters" id="productFilters86" aria-label="Фильтры по срокам"><button type="button" data-view="all" aria-pressed="true">Все <span class="filter-count"></span></button><button type="button" data-view="valid" aria-pressed="false">В срок <span class="filter-count"></span></button><button type="button" data-view="soon" aria-pressed="false">Скоро <span class="filter-count"></span></button><button type="button" data-view="expired" aria-pressed="false">Истекли <span class="filter-count"></span></button><button type="button" data-view="unknown" aria-pressed="false">Уточнить <span class="filter-count"></span></button></div><div class="list-switch92"><button id="pendingFilter92" type="button" aria-pressed="false">Только неподтверждённые</button><select id="sortProducts99" aria-label="Сортировка продуктов"><option value="catalog">По списку</option><option value="expiry">По сроку</option><option value="name">По названию</option></select></div><div class="product-list-meta"><span id="visibleCount86"></span><button type="button" id="collapseProducts86" hidden>Свернуть все</button></div></div>
 <div id="list"></div></section><section id="reportArea" class="shift-page" hidden>
 <section class="scene94 scene-band94" data-scene94="reports"><h2>Статистика</h2><p>Охлаждённая курица · 7 позиций</p></section>
 <div class="report-filters"><label>Период<select id="reportRange"><option value="7">Последние 7 дней</option><option value="30">Последние 30 дней</option><option value="all">Вся история</option></select></label><label>День сверки<select id="reportDay"></select></label></div>
@@ -1731,6 +1855,69 @@ function calendarCandidate98(type,iso,time){
  return '';
 }
 
+
+/* 9.9: display only. Never change stock, storage rules, dates, validation or transfer decisions. */
+function storageArt99(p,t,name='',e=expiryInfo(p,t,name),stock=productStock86(p,t)){
+ const result=(stage,label,detail='',percent=null)=>({stage,label,detail,percent});
+ if(stock.absent||e.noStock)return result('unknown','Нет остатка','Срок не оценивается');
+ if(e.color==='expired')return result('expired',e.unverifiedManufacturer?'Сверь срок':'Срок истёк',e.unverifiedManufacturer?'По расчётному пределу':'',e.unverifiedManufacturer?null:0);
+ if(!p||!p.batches?.length||e.unverifiedManufacturer)return result('unknown','Уточнить срок','Нет подтверждённых данных');
+ // Distinguish the existing date-only-today caution from an actually missing expiry.
+ let earliest=null,missing=false;
+ const expiryField=f=>/срок.*(?:годности|хранения|производител|этикетк)/i.test(f.label);
+ const expected=(p.schema||[]).filter(expiryField);
+ for(const b of p.batches){
+  if(zeroArugulaStock(name,b))continue;
+  const fields=(b.fields||[]).filter(expiryField);
+  if(!fields.length||expected.some(x=>!fields.some(f=>f.label===x.label)))missing=true;
+  for(const f of fields){
+   const v=String(f.value??'').trim();
+   if(!(f.type==='datetime-local'?goodTime(v):f.type==='date'&&goodDate(v))){missing=true;continue;}
+   if(!earliest||v<earliest.value)earliest={value:v,type:f.type,label:f.label,b};
+  }
+ }
+ if(missing||!earliest)return result('unknown','Уточнить срок','Не все сроки указаны');
+ const end=earliest.value,day=end.slice(0,10),timed=earliest.type==='datetime-local';
+ if(day===t.day&&!timed)return result('today','Истекает сегодня','Точное время не указано');
+ if(e.color!=='valid')return result('unknown','Уточнить срок','Сверь фактическую маркировку');
+ const dayMs=86400000;
+ const remaining=timed?(Date.parse(end+':00Z')-Date.parse(t.minute+':00Z')):(Date.parse(day+'T00:00:00Z')-Date.parse(t.day+'T00:00:00Z'));
+ if(!Number.isFinite(remaining)||remaining<=0)return result('unknown','Уточнить срок');
+ const days=Math.floor(remaining/dayMs),hours=Math.floor((remaining%dayMs)/3600000),minutes=Math.floor((remaining%3600000)/60000);
+ const detail=timed?'Осталось '+(days?days+' д. '+hours+' ч':hours?hours+' ч '+minutes+' мин':minutes+' мин'):'До даты: '+days+' д.';
+ let fraction=null;
+ // Only calculate percent for the actual manufacturing interval, never invent a start time.
+ const made=manufacturerFields(earliest.b).made;
+ if(made&&/срок.*производител/i.test(earliest.label)){
+  let start=String(made.value||'');
+  if(timed&&!goodTime(start)&&goodDate(start)&&earliest.b.manufactureTime?.day===start)start+='T'+earliest.b.manufactureTime.time;
+  if((timed?goodTime(start):goodDate(start))&&start<end&&start<=(timed?t.minute:t.day)){
+   const total=Date.parse(end+(timed?':00Z':'T00:00:00Z'))-Date.parse(start+(timed?':00Z':'T00:00:00Z'));
+   if(total>0&&remaining<=total)fraction=Math.max(0,Math.min(1,remaining/total));
+  }
+ }
+ const percent=fraction===null?null:Math.floor(fraction*100);
+ if(day===t.day)return result('today','Истекает сегодня',detail,percent);
+ if((timed&&remaining<=dayMs)||(fraction!==null&&fraction<=.25))return result('soon','Скоро истекает',detail,percent);
+ if(fraction!==null)return result(fraction>.75?'ample':fraction>.5?'normal':'late',fraction>.75?'Запас срока':fraction>.5?'В срок':'Срок сокращается',detail,percent);
+ // Without a known start use the remaining interval, not a fictional percentage.
+ return result(days>=7?'ample':days>=3?'normal':'late',days>=7?'Запас срока':days>=3?'В срок':'Срок сокращается',detail);
+}
+function expiryMatches99(p,t,name,view){
+ if(view==='all')return true;
+ if(view==='soon')return ['soon','today'].includes(storageArt99(p,t,name).stage);
+ return expiryInfo(p,t,name).color===view;
+}
+function stepQuantity99(value,direction){
+ if(direction!==1&&direction!==-1)return null;
+ const n=String(value??'').trim()===''?(direction===1?0:null):reportQty(value);
+ if(n===null)return null;
+ const result=Math.round(n*1000000)+direction*1000000;
+ if(result<0||!Number.isSafeInteger(result))return null;
+ const s=String(result/1000000);
+ return reportQty(s)!==null?s:null;
+}
+
 // MODEL_END
 const source=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('eyJzb3VyY2VEYXRlIjoiMjAyNS0wMS0xNSIsInNvdXJjZVRhc2siOiI5MDAwMDAwMSIsInJlc3RhdXJhbnQiOiJERU1PLTAwMSIsImV4ZWN1dG9yIjoi0KPRh9C10LHQvdGL0Lkg0YHQvtGC0YDRg9C00L3QuNC6IiwicHJvZHVjdHMiOnsi0KfQuNC30LrQtdC50Log0YEg0YHQvtC70ZHQvdC+0Lkg0LrQsNGA0LDQvNC10LvRjNGOIjp7ImZpZWxkcyI6W3sibGFiZWwiOiLQlNCw0YLQsCDQuNC30LPQvtGC0L7QstC70LXQvdC40Y8iLCJ2YWx1ZSI6IjEzLjAxLjIwMjUifSx7ImxhYmVsIjoi0KHRgNC+0Log0LPQvtC00L3QvtGB0YLQuCDQv9GA0L7QuNC30LLQvtC00LjRgtC10LvRjyIsInZhbHVlIjoiMTMuMDQuMjAyNSJ9LHsibGFiZWwiOiLQodGA0L7QuiDQs9C+0LTQvdC+0YHRgtC4INC/0L4g0Y3RgtC40LrQtdGC0LrQtSDRgNC10YHRgtC+0YDQsNC90LAiLCJ2YWx1ZSI6IjE2LjAxLjIwMjUgMDg6MzAifSx7ImxhYmVsIjoi0JrQvtC70LjRh9C10YHRgtCy0L4g0YPQv9Cw0LrQvtCy0L7QuiIsInZhbHVlIjoiMiJ9XSwidmlzaWJsZVRleHQiOltdfSwi0JHQtdC60L7QvSDRgNCw0LfQvNC+0YDQvtC20LXQvdC90YvQuSI6eyJmaWVsZHMiOlt7ImxhYmVsIjoi0JTQsNGC0LAg0LjQt9Cz0L7RgtC+0LLQu9C10L3QuNGPIiwidmFsdWUiOiIxMy4wMS4yMDI1In0seyJsYWJlbCI6ItCh0YDQvtC6INCz0L7QtNC90L7RgdGC0Lgg0L/RgNC+0LjQt9Cy0L7QtNC40YLQtdC70Y8iLCJ2YWx1ZSI6IjEzLjA0LjIwMjUifSx7ImxhYmVsIjoi0KHRgNC+0Log0LPQvtC00L3QvtGB0YLQuCDQv9C+INGN0YLQuNC60LXRgtC60LUg0YDQtdGB0YLQvtGA0LDQvdCwIiwidmFsdWUiOiIxNi4wMS4yMDI1IDA4OjMwIn0seyJsYWJlbCI6ItCa0L7Qu9C40YfQtdGB0YLQstC+INGD0L/QsNC60L7QstC+0LoiLCJ2YWx1ZSI6IjUifV0sInZpc2libGVUZXh0IjpbXX0sItCS0LXRgtGH0LjQvdCwIjp7ImZpZWxkcyI6W3sibGFiZWwiOiLQlNCw0YLQsCDQuNC30LPQvtGC0L7QstC70LXQvdC40Y8iLCJ2YWx1ZSI6IjEzLjAxLjIwMjUifSx7ImxhYmVsIjoi0KHRgNC+0Log0LPQvtC00L3QvtGB0YLQuCDQv9GA0L7QuNC30LLQvtC00LjRgtC10LvRjyIsInZhbHVlIjoiMTMuMDQuMjAyNSJ9LHsibGFiZWwiOiLQodGA0L7QuiDQs9C+0LTQvdC+0YHRgtC4INC/0L4g0Y3RgtC40LrQtdGC0LrQtSDRgNC10YHRgtC+0YDQsNC90LAiLCJ2YWx1ZSI6IjE2LjAxLjIwMjUgMDg6MzAifSx7ImxhYmVsIjoi0JrQvtC70LjRh9C10YHRgtCy0L4g0YPQv9Cw0LrQvtCy0L7QuiIsInZhbHVlIjoiOCJ9XSwidmlzaWJsZVRleHQiOltdfSwi0KHQvNC10YHRjCDQvNC+0LvQvtGH0L3QsNGPINC00LvRjyDQutC+0LrRgtC10LnQu9GPIjp7ImZpZWxkcyI6W3sibGFiZWwiOiLQlNCw0YLQsCDQuNC30LPQvtGC0L7QstC70LXQvdC40Y8iLCJ2YWx1ZSI6IjEzLjAxLjIwMjUifSx7ImxhYmVsIjoi0KHRgNC+0Log0LPQvtC00L3QvtGB0YLQuCDQv9GA0L7QuNC30LLQvtC00LjRgtC10LvRjyIsInZhbHVlIjoiMTMuMDQuMjAyNSJ9LHsibGFiZWwiOiLQmtC+0LvQuNGH0LXRgdGC0LLQviDQv9Cw0LrQtdGC0L7QsiIsInZhbHVlIjoiMTEifV0sInZpc2libGVUZXh0IjpbXX0sItCh0LzQtdGB0Ywg0LzQvtC70L7Rh9C90LDRjyDQtNC70Y8g0LzQvtGA0L7QttC10L3QvtCz0L4iOnsiZmllbGRzIjpbeyJsYWJlbCI6ItCU0LDRgtCwINC40LfQs9C+0YLQvtCy0LvQtdC90LjRjyIsInZhbHVlIjoiMTMuMDEuMjAyNSJ9LHsibGFiZWwiOiLQodGA0L7QuiDQs9C+0LTQvdC+0YHRgtC4INC/0YDQvtC40LfQstC+0LTQuNGC0LXQu9GPIiwidmFsdWUiOiIxMy4wNC4yMDI1In0seyJsYWJlbCI6ItCa0L7Qu9C40YfQtdGB0YLQstC+INC/0LDQutC10YLQvtCyIiwidmFsdWUiOiIzIn1dLCJ2aXNpYmxlVGV4dCI6W119LCLQodGL0YAg0L/Qu9Cw0LLQu9C10L3Ri9C5INC70L7QvNGC0LXQstC+0LkiOnsiZmllbGRzIjpbeyJsYWJlbCI6ItCU0LDRgtCwINC40LfQs9C+0YLQvtCy0LvQtdC90LjRjyIsInZhbHVlIjoiMTMuMDEuMjAyNSJ9LHsibGFiZWwiOiLQodGA0L7QuiDQs9C+0LTQvdC+0YHRgtC4INC/0YDQvtC40LfQstC+0LTQuNGC0LXQu9GPIiwidmFsdWUiOiIxMy4wNC4yMDI1In0seyJsYWJlbCI6ItCa0L7Qu9C40YfQtdGB0YLQstC+IiwidmFsdWUiOiI2In1dLCJ2aXNpYmxlVGV4dCI6W119LCLQodCw0LvQsNGC0L3QsNGPINGB0LzQtdGB0Ywg0JrQvtGD0Lsg0KHQu9C+0YMiOnsiZmllbGRzIjpbeyJsYWJlbCI6ItCU0LDRgtCwINC40LfQs9C+0YLQvtCy0LvQtdC90LjRjyIsInZhbHVlIjoiMTMuMDEuMjAyNSJ9LHsibGFiZWwiOiLQodGA0L7QuiDQs9C+0LTQvdC+0YHRgtC4INC/0YDQvtC40LfQstC+0LTQuNGC0LXQu9GPIiwidmFsdWUiOiIxOC4wMS4yMDI1IDA4OjMwIn0seyJsYWJlbCI6ItCa0L7Qu9C40YfQtdGB0YLQstC+INC/0LDQutC10YLQvtCyIiwidmFsdWUiOiI5In1dLCJ2aXNpYmxlVGV4dCI6W119LCLQotC+0LzQsNGC0Ysg0YHQstC10LbQuNC1INC80YvRgtGL0LUiOnsiZmllbGRzIjpbeyJsYWJlbCI6ItCU0LDRgtCwINC40LfQs9C+0YLQvtCy0LvQtdC90LjRjyIsInZhbHVlIjoiMTMuMDEuMjAyNSJ9LHsibGFiZWwiOiLQodGA0L7QuiDQs9C+0LTQvdC+0YHRgtC4INC/0YDQvtC40LfQstC+0LTQuNGC0LXQu9GPIiwidmFsdWUiOiIxOC4wMS4yMDI1IDA4OjMwIn0seyJsYWJlbCI6ItCa0L7Qu9C40YfQtdGB0YLQstC+INC/0LDQutC10YLQvtCyIiwidmFsdWUiOiIxMiJ9XSwidmlzaWJsZVRleHQiOltdfSwi0JvRg9C6INGA0LXQv9GH0LDRgtGL0Lkg0L3QsNGA0LXQt9Cw0L3QvdGL0LkiOnsiZmllbGRzIjpbeyJsYWJlbCI6ItCU0LDRgtCwINC40LfQs9C+0YLQvtCy0LvQtdC90LjRjyIsInZhbHVlIjoiMTMuMDEuMjAyNSJ9LHsibGFiZWwiOiLQodGA0L7QuiDQs9C+0LTQvdC+0YHRgtC4INC/0YDQvtC40LfQstC+0LTQuNGC0LXQu9GPIiwidmFsdWUiOiIxOC4wMS4yMDI1IDA4OjMwIn0seyJsYWJlbCI6ItCa0L7Qu9C40YfQtdGB0YLQstC+INC/0LDQutC10YLQvtCyIiwidmFsdWUiOiI0In1dLCJ2aXNpYmxlVGV4dCI6W119LCLQodCw0LvQsNGCINCQ0LnRgdCx0LXRgNCzIjp7ImZpZWxkcyI6W3sibGFiZWwiOiLQlNCw0YLQsCDQuNC30LPQvtGC0L7QstC70LXQvdC40Y8iLCJ2YWx1ZSI6IjEzLjAxLjIwMjUifSx7ImxhYmVsIjoi0KHRgNC+0Log0LPQvtC00L3QvtGB0YLQuCDQv9GA0L7QuNC30LLQvtC00LjRgtC10LvRjyIsInZhbHVlIjoiMTguMDEuMjAyNSAwODozMCJ9LHsibGFiZWwiOiLQmtC+0LvQuNGH0LXRgdGC0LLQviDQv9Cw0LrQtdGC0L7QsiIsInZhbHVlIjoiNyJ9XSwidmlzaWJsZVRleHQiOltdfSwi0KDRg9C60LrQvtC70LAiOnsiZmllbGRzIjpbeyJsYWJlbCI6ItCU0LDRgtCwINC40LfQs9C+0YLQvtCy0LvQtdC90LjRjyIsInZhbHVlIjoiMTMuMDEuMjAyNSJ9LHsibGFiZWwiOiLQodGA0L7QuiDQs9C+0LTQvdC+0YHRgtC4INC/0YDQvtC40LfQstC+0LTQuNGC0LXQu9GPIiwidmFsdWUiOiIxOC4wMS4yMDI1IDA4OjMwIn0seyJsYWJlbCI6ItCa0L7Qu9C40YfQtdGB0YLQstC+INC/0LDQutC10YLQvtCyIiwidmFsdWUiOiIwIn0seyJsYWJlbCI6ItCh0L/QuNGB0LDQvdC+ICjQtdGB0LvQuCDQstGB0ZEg0L/RgNC+0LTQsNC90L4sINCy0L3QtdGB0LggMCkiLCJ2YWx1ZSI6IjAifV0sInZpc2libGVUZXh0IjpbXX0sItCa0YDRi9C70YzRjyDQvtGB0YLRgNGL0LUiOnsiZmllbGRzIjpbeyJsYWJlbCI6ItCY0LfQs9C+0YLQvtCy0LjRgtC10LvRjCIsInZhbHVlIjoi0KPRh9C10LHQvdGL0Lkg0L/RgNC+0LjQt9Cy0L7QtNC40YLQtdC70YwifSx7ImxhYmVsIjoi0JTQsNGC0LAg0LjQt9Cz0L7RgtC+0LLQu9C10L3QuNGPIiwidmFsdWUiOiIxMy4wMS4yMDI1In0seyJsYWJlbCI6ItCh0YDQvtC6INCz0L7QtNC90L7RgdGC0Lgg0L/RgNC+0LjQt9Cy0L7QtNC40YLQtdC70Y8iLCJ2YWx1ZSI6IjE4LjAxLjIwMjUgMDg6MzAifSx7ImxhYmVsIjoi0JrQvtC70LjRh9C10YHRgtCy0L4g0L/QsNC60LXRgtC+0LIiLCJ2YWx1ZSI6IjIifV0sInZpc2libGVUZXh0IjpbXX0sItCR0LDQudGC0YHRiyBFVEMiOnsiZmllbGRzIjpbeyJsYWJlbCI6ItCY0LfQs9C+0YLQvtCy0LjRgtC10LvRjCIsInZhbHVlIjoi0KPRh9C10LHQvdGL0Lkg0L/RgNC+0LjQt9Cy0L7QtNC40YLQtdC70YwifSx7ImxhYmVsIjoi0JTQsNGC0LAg0LjQt9Cz0L7RgtC+0LLQu9C10L3QuNGPIiwidmFsdWUiOiIxMy4wMS4yMDI1In0seyJsYWJlbCI6ItCh0YDQvtC6INCz0L7QtNC90L7RgdGC0Lgg0L/RgNC+0LjQt9Cy0L7QtNC40YLQtdC70Y8iLCJ2YWx1ZSI6IjE4LjAxLjIwMjUgMDg6MzAifSx7ImxhYmVsIjoi0JrQvtC70LjRh9C10YHRgtCy0L4g0L/QsNC60LXRgtC+0LIiLCJ2YWx1ZSI6IjUifV0sInZpc2libGVUZXh0IjpbXX0sItCh0YLRgNC40L/RgdGLIEhTIjp7ImZpZWxkcyI6W3sibGFiZWwiOiLQmNC30LPQvtGC0L7QstC40YLQtdC70YwiLCJ2YWx1ZSI6ItCj0YfQtdCx0L3Ri9C5INC/0YDQvtC40LfQstC+0LTQuNGC0LXQu9GMIn0seyJsYWJlbCI6ItCU0LDRgtCwINC40LfQs9C+0YLQvtCy0LvQtdC90LjRjyIsInZhbHVlIjoiMTMuMDEuMjAyNSJ9LHsibGFiZWwiOiLQodGA0L7QuiDQs9C+0LTQvdC+0YHRgtC4INC/0YDQvtC40LfQstC+0LTQuNGC0LXQu9GPIiwidmFsdWUiOiIxOC4wMS4yMDI1IDA4OjMwIn0seyJsYWJlbCI6ItCa0L7Qu9C40YfQtdGB0YLQstC+INC/0LDQutC10YLQvtCyIiwidmFsdWUiOiI4In1dLCJ2aXNpYmxlVGV4dCI6W119LCLQodGC0YDQuNC/0YHRiyBPUiI6eyJmaWVsZHMiOlt7ImxhYmVsIjoi0JjQt9Cz0L7RgtC+0LLQuNGC0LXQu9GMIiwidmFsdWUiOiLQo9GH0LXQsdC90YvQuSDQv9GA0L7QuNC30LLQvtC00LjRgtC10LvRjCJ9LHsibGFiZWwiOiLQlNCw0YLQsCDQuNC30LPQvtGC0L7QstC70LXQvdC40Y8iLCJ2YWx1ZSI6IjEzLjAxLjIwMjUifSx7ImxhYmVsIjoi0KHRgNC+0Log0LPQvtC00L3QvtGB0YLQuCDQv9GA0L7QuNC30LLQvtC00LjRgtC10LvRjyIsInZhbHVlIjoiMTguMDEuMjAyNSAwODozMCJ9LHsibGFiZWwiOiLQmtC+0LvQuNGH0LXRgdGC0LLQviDQv9Cw0LrQtdGC0L7QsiIsInZhbHVlIjoiMTEifV0sInZpc2libGVUZXh0IjpbXX0sItCk0LjQu9C1IEhTIjp7ImZpZWxkcyI6W3sibGFiZWwiOiLQmNC30LPQvtGC0L7QstC40YLQtdC70YwiLCJ2YWx1ZSI6ItCj0YfQtdCx0L3Ri9C5INC/0YDQvtC40LfQstC+0LTQuNGC0LXQu9GMIn0seyJsYWJlbCI6ItCU0LDRgtCwINC40LfQs9C+0YLQvtCy0LvQtdC90LjRjyIsInZhbHVlIjoiMTMuMDEuMjAyNSJ9LHsibGFiZWwiOiLQodGA0L7QuiDQs9C+0LTQvdC+0YHRgtC4INC/0YDQvtC40LfQstC+0LTQuNGC0LXQu9GPIiwidmFsdWUiOiIxOC4wMS4yMDI1IDA4OjMwIn0seyJsYWJlbCI6ItCa0L7Qu9C40YfQtdGB0YLQstC+INC/0LDQutC10YLQvtCyIiwidmFsdWUiOiIzIn1dLCJ2aXNpYmxlVGV4dCI6W119LCLQpNC40LvQtSBPUiI6eyJmaWVsZHMiOlt7ImxhYmVsIjoi0JjQt9Cz0L7RgtC+0LLQuNGC0LXQu9GMIiwidmFsdWUiOiLQo9GH0LXQsdC90YvQuSDQv9GA0L7QuNC30LLQvtC00LjRgtC10LvRjCJ9LHsibGFiZWwiOiLQlNCw0YLQsCDQuNC30LPQvtGC0L7QstC70LXQvdC40Y8iLCJ2YWx1ZSI6IjEzLjAxLjIwMjUifSx7ImxhYmVsIjoi0KHRgNC+0Log0LPQvtC00L3QvtGB0YLQuCDQv9GA0L7QuNC30LLQvtC00LjRgtC10LvRjyIsInZhbHVlIjoiMTguMDEuMjAyNSAwODozMCJ9LHsibGFiZWwiOiLQmtC+0LvQuNGH0LXRgdGC0LLQviDQv9Cw0LrQtdGC0L7QsiIsInZhbHVlIjoiNiJ9XSwidmlzaWJsZVRleHQiOltdfSwi0JPQvtC70LXQvdGMIE9SIjp7ImZpZWxkcyI6W3sibGFiZWwiOiLQmNC30LPQvtGC0L7QstC40YLQtdC70YwiLCJ2YWx1ZSI6ItCj0YfQtdCx0L3Ri9C5INC/0YDQvtC40LfQstC+0LTQuNGC0LXQu9GMIn0seyJsYWJlbCI6ItCU0LDRgtCwINC40LfQs9C+0YLQvtCy0LvQtdC90LjRjyIsInZhbHVlIjoiMTMuMDEuMjAyNSJ9LHsibGFiZWwiOiLQodGA0L7QuiDQs9C+0LTQvdC+0YHRgtC4INC/0YDQvtC40LfQstC+0LTQuNGC0LXQu9GPIiwidmFsdWUiOiIxOC4wMS4yMDI1IDA4OjMwIn0seyJsYWJlbCI6ItCa0L7Qu9C40YfQtdGB0YLQstC+INC/0LDQutC10YLQvtCyIiwidmFsdWUiOiI5In1dLCJ2aXNpYmxlVGV4dCI6W119LCLQmtC+0YLQu9C10YLQsCDQutGA0LDQsdC+0LLQsNGPIjp7ImZpZWxkcyI6W3sibGFiZWwiOiLQlNCw0YLQsCDQuNC30LPQvtGC0L7QstC70LXQvdC40Y8iLCJ2YWx1ZSI6IjEzLjAxLjIwMjUifSx7ImxhYmVsIjoi0KHRgNC+0Log0LPQvtC00L3QvtGB0YLQuCDQv9GA0L7QuNC30LLQvtC00LjRgtC10LvRjyIsInZhbHVlIjoiMTMuMDQuMjAyNSJ9LHsibGFiZWwiOiLQmtC+0LvQuNGH0LXRgdGC0LLQviDQutC+0YDQvtCx0L7QuiIsInZhbHVlIjoiMTIifV0sInZpc2libGVUZXh0IjpbXX0sItCa0L7RgtC70LXRgtGLINC60YPRgNC40L3Ri9C1INC30LDQvNC+0YDQvtC20LXQvdC90YvQtSI6eyJmaWVsZHMiOlt7ImxhYmVsIjoi0JTQsNGC0LAg0LjQt9Cz0L7RgtC+0LLQu9C10L3QuNGPIiwidmFsdWUiOiIxMy4wMS4yMDI1In0seyJsYWJlbCI6ItCh0YDQvtC6INCz0L7QtNC90L7RgdGC0Lgg0L/RgNC+0LjQt9Cy0L7QtNC40YLQtdC70Y8iLCJ2YWx1ZSI6IjEzLjA0LjIwMjUifSx7ImxhYmVsIjoi0JrQvtC70LjRh9C10YHRgtCy0L4g0LrQvtGA0L7QsdC+0LoiLCJ2YWx1ZSI6IjQifV0sInZpc2libGVUZXh0IjpbXX0sItCd0LDQs9Cz0LXRgtGB0Ysg0LfQsNC80L7RgNC+0LbQtdC90L3Ri9C1Ijp7ImZpZWxkcyI6W3sibGFiZWwiOiLQlNCw0YLQsCDQuNC30LPQvtGC0L7QstC70LXQvdC40Y8iLCJ2YWx1ZSI6IjEzLjAxLjIwMjUifSx7ImxhYmVsIjoi0KHRgNC+0Log0LPQvtC00L3QvtGB0YLQuCDQv9GA0L7QuNC30LLQvtC00LjRgtC10LvRjyIsInZhbHVlIjoiMTMuMDQuMjAyNSJ9LHsibGFiZWwiOiLQmtC+0LvQuNGH0LXRgdGC0LLQviDQutC+0YDQvtCx0L7QuiIsInZhbHVlIjoiNyJ9XSwidmlzaWJsZVRleHQiOltdfSwi0JrRgNC10LLQtdGC0LrQuCI6eyJmaWVsZHMiOlt7ImxhYmVsIjoi0JTQsNGC0LAg0LjQt9Cz0L7RgtC+0LLQu9C10L3QuNGPIiwidmFsdWUiOiIxMy4wMS4yMDI1In0seyJsYWJlbCI6ItCh0YDQvtC6INCz0L7QtNC90L7RgdGC0Lgg0L/RgNC+0LjQt9Cy0L7QtNC40YLQtdC70Y8iLCJ2YWx1ZSI6IjEzLjA0LjIwMjUifSx7ImxhYmVsIjoi0JrQvtC70LjRh9C10YHRgtCy0L4g0LrQvtGA0L7QsdC+0LoiLCJ2YWx1ZSI6IjEwIn1dLCJ2aXNpYmxlVGV4dCI6W119fX0='), c=>c.charCodeAt(0))));
 const base=init(source),KEY='qvalon-draft-v3-'+source.restaurant,$=id=>document.getElementById(id);
@@ -1859,9 +2046,58 @@ let liveCardRefreshers=[];
 function refreshLiveCards(){for(const fn of liveCardRefreshers)fn();counts();}
 const transferButtons=new Map();
 var renderedNames96=[],lastIdleRefresh97=-Infinity;
+
+/* Local image cache. The existing span is reused; no neighbouring status image is created. */
+var productArtCache99;
+function paintProduct99(art,stage){
+ if(!art||!art.dataset.art94||!['ample','normal','late','soon','today','expired','unknown'].includes(stage))return;
+ if(art.dataset.storage99===stage)return;
+ const key=art.dataset.art94+'/'+stage;
+ if(!productArtCache99)productArtCache99=new Map();
+ let url=productArtCache99.get(key);
+ if(!url){
+  url='product99/'+key+'.webp';
+  try{const native=Native.productImage99(key);if(typeof native==='string'&&native.startsWith('data:image/webp;base64,')&&native.length<=131072)url=native;}catch(e){}
+  productArtCache99.set(key,url);
+  if(productArtCache99.size>64)productArtCache99.delete(productArtCache99.keys().next().value);
+ }
+ art.dataset.storage99=stage;
+ // The approved original CSS image remains underneath if a local resource fails to decode.
+ const token=key;art.dataset.pendingArt99=token;
+ const picture=new Image();
+ picture.onload=()=>{if(art.dataset.pendingArt99===token){art.style.backgroundImage='url("'+url+'")';art.dataset.loadedArt99=token;}};
+ picture.onerror=()=>{if(art.dataset.pendingArt99===token){art.style.removeProperty('background-image');delete art.dataset.storage99;delete art.dataset.loadedArt99;productArtCache99.delete(key);}};
+ picture.src=url;
+}
+function productOrder99(t){
+ const all=Object.entries(state.products),mode=$('sortProducts99')?.value||'catalog';
+ if(mode==='name')return all.sort((a,b)=>a[0].localeCompare(b[0],'ru'));
+ if(mode!=='expiry')return all;
+ const rows=all.map(([name,p],i)=>{const s=storageArt99(p,t,name),e=expiryInfo(p,t,name);const rank={expired:0,today:1,soon:2,unknown:3,late:4,normal:5,ample:6}[s.stage];return {name,p,rank:e.noStock||p.absent===t.day?7:rank,until:e.until||'9999',i};});
+ return rows.sort((a,b)=>a.rank-b.rank||a.until.localeCompare(b.until)||a.i-b.i).map(r=>[r.name,r.p]);
+}
+function quantityButtons99(input,label){
+ const box=el('div',null,'quantity-step99'),minus=el('button','−','qty-step99'),plus=el('button','+','qty-step99');
+ minus.type=plus.type='button';minus.dataset.delta99='-1';plus.dataset.delta99='1';
+ minus.setAttribute('aria-label','Уменьшить: '+label);plus.setAttribute('aria-label','Увеличить: '+label);
+ const step=delta=>{
+  if(input.disabled||input.readOnly||morningQueue||inlineRun||Native.actualTransferBusy()||syncDay())return;
+  const next=stepQuantity99(input.value,delta);if(next===null||next===input.value)return;
+  input.value=next;input.dispatchEvent(new Event('input',{bubbles:true}));
+ };
+ minus.onclick=()=>step(-1);plus.onclick=()=>step(1);
+ box.append(minus,input,plus);return box;
+}
+function refreshQty99(){
+ for(const box of $('list').querySelectorAll('.quantity-step99')){
+  const input=box.querySelector('input');if(!input)continue;
+  for(const b of box.querySelectorAll('button'))b.disabled=input.disabled||input.readOnly||stepQuantity99(input.value,Number(b.dataset.delta99))===null;
+ }
+}
+
 function visibleProductNames96(){
  const t=moscowNow(),view=$('view').value,query=$('query').value.toLowerCase().trim();
- return Object.entries(state.products).filter(([name,p])=>productSearch86(name,query)&&productVisible92(name)&&(view==='all'||view===expiryInfo(p,t,name).color)).map(([name])=>name);
+ return productOrder99(t).filter(([name,p])=>productSearch86(name,query)&&productVisible92(name)&&expiryMatches99(p,t,name,view)).map(([name])=>name);
 }
 function refreshIdle96(force=false){
  if(document.hidden)return;
@@ -1869,23 +2105,30 @@ function refreshIdle96(force=false){
  if(force&&now-lastIdleRefresh97<200)return;
  lastIdleRefresh97=now;
  if(force&&!morningQueue&&!Native.actualTransferBusy())invalidateOverview91();
- const editing=document.activeElement?.matches('input,select,textarea');
+ const editing=document.activeElement?.matches('input,select,textarea')||!!$('calendar98')?.open||opened.size>0;
  if(!$('productArea').hidden&&!editing&&JSON.stringify(visibleProductNames96())!==JSON.stringify(renderedNames96))render();
  else if(!$('productArea').hidden||opened.size)refreshLiveCards();
  else counts();
 }
-function render(){transferButtons.clear();liveCardRefreshers=[];renderedNames96=[];const t=moscowNow(),view=$('view').value,query=$('query').value.toLowerCase().trim();$('list').textContent='';for(const [name,p] of Object.entries(state.products)){const st=expiryInfo(p,t,name).color;if(!productSearch86(name,query)||!productVisible92(name)||(view!=='all'&&view!==st))continue;
-renderedNames96.push(name);const d=el('details',null,'product-card expiry-'+st);d.open=opened.has(name);d.ontoggle=()=>{if(d.open)opened.add(name);else opened.delete(name);$('collapseProducts86').hidden=opened.size===0;};
-const s=el('summary'),nameBlock=el('div',null,'card-name'),titleRow=el('div',null,'product-title-row'),pill=el('span','','expiry-chip');titleRow.append(el('span',name,'product-name'),pill);nameBlock.append(titleRow);
-const sub=el('small',null,'product-sub'),stockLine=el('small',null,'product-stock-line'),transferLine=el('small',null,'product-transfer-line91');nameBlock.append(sub,stockLine,transferLine);s.append(productArt94(name),nameBlock);d.append(s);
+function render(){transferButtons.clear();liveCardRefreshers=[];renderedNames96=[];const t=moscowNow(),view=$('view').value,query=$('query').value.toLowerCase().trim();$('list').textContent='';for(const [name,p] of productOrder99(t)){const st=expiryInfo(p,t,name).color;if(!productSearch86(name,query)||!productVisible92(name)||!expiryMatches99(p,t,name,view))continue;
+renderedNames96.push(name);const d=el('details',null,'product-card expiry-'+st);d.open=opened.has(name);d.ontoggle=()=>{if(!d.isConnected)return;if(d.open)opened.add(name);else opened.delete(name);$('collapseProducts86').hidden=opened.size===0;};
+const s=el('summary'),nameBlock=el('div',null,'card-name'),titleRow=el('div',null,'product-title-row'),pill=el('span','','expiry-chip');titleRow.append(el('span',name,'product-name'));nameBlock.append(titleRow);
+const sub=el('small',null,'product-sub'),stockLine=el('small',null,'product-stock-line'),transferLine=el('small',null,'product-transfer-line91');
+const remaining99=el('small',null,'storage-detail99'),meter99=el('span',null,'storage-meter99'),track99=el('span',null,'storage-track99'),fill99=el('i'),percent99=el('span'),art99=productArt94(name);
+const statusRow99=el('div',null,'storage-row99');statusRow99.append(pill,remaining99);track99.append(fill99);meter99.append(track99,percent99);meter99.hidden=true;nameBlock.append(stockLine,sub,statusRow99,meter99,transferLine);s.append(art99,nameBlock);d.append(s);
 const refreshStatus=()=>{
  const t=moscowNow(),e=expiryInfo(p,t,name);
  d.className='product-card expiry-'+e.color;
  const expiry=e.until?displayValue(e.until,e.until.length>10?'datetime-local':'date'):'';
  const stock=productStock86(p,t);
- pill.className='expiry-chip '+(stock.absent||e.noStock?'empty':e.color==='valid'?'ok':e.color==='expired'?'expired':'');
- pill.textContent=stock.absent||e.noStock?'Нет остатка':e.color==='valid'?'По сроку':e.color==='expired'?'Истёк':'Уточнить';
- sub.textContent=stock.absent?'Отмечено отсутствие':e.noStock?'Остаток 0':e.unverifiedManufacturer?(e.previewDay?'Расчёт до '+displayValue(e.previewDay,'date')+' · уточнить срок':'Уточнить срок'):expiry?'До '+expiry:'Срок не указан';
+ const storage99=storageArt99(p,t,name,e,stock);
+ d.dataset.storage99=storage99.stage;paintProduct99(art99,storage99.stage);
+ pill.className='expiry-chip '+(stock.absent||e.noStock?'empty':storage99.stage==='expired'?'expired':['soon','today','late'].includes(storage99.stage)?storage99.stage+'99':['ample','normal'].includes(storage99.stage)?'ok':'');
+ pill.textContent=storage99.label;
+ remaining99.hidden=!storage99.detail;remaining99.textContent=storage99.detail;
+ meter99.hidden=storage99.percent===null;
+ if(storage99.percent!==null){fill99.style.width=storage99.percent+'%';percent99.textContent=storage99.percent+'%';meter99.setAttribute('aria-label','Остаток срока по указанному интервалу: '+storage99.percent+'%');}else meter99.removeAttribute('aria-label');
+ sub.textContent=stock.absent?'Отмечено отсутствие':e.noStock?'Нулевой остаток':e.unverifiedManufacturer?(e.previewDay?'Расчёт до '+displayValue(e.previewDay,'date')+' · уточнить срок':'Уточнить срок'):expiry?'До '+expiry:'Срок не указан';
  stockLine.textContent=stock.absent?'':(stock.quantity===null?'Количество не указано':(stock.complete?'':'Учтено частично: ')+rqty86(stock.quantity)+(stock.unit?' '+stock.unit:''))+(stock.batches?' · '+stock.batches+' '+(stock.batches===1?'партия':stock.batches<5?'партии':'партий'):'');
  stockLine.hidden=stock.absent;
  const ov=morningQueue||Native.actualTransferBusy()?overviewCache91:currentOverview91();const result=ov?.rows.find(r=>r.name===name);
@@ -1968,7 +2211,7 @@ for(const field of b.fields){
   saveField(inp);
  };
  if(field===mf.made&&timeInput)l.classList.add('date-half');
- l.append(inp);
+ l.append(field.type==='number'&&/^количество/i.test(field.label)?quantityButtons99(inp,field.label):inp);
  if(name==='Руккола'&&field.type==='number'&&field.label==='Количество пакетов'){
   const zero=el('button','0 пакетов','zero-arugula95');zero.type='button';
   zero.onclick=()=>{if(morningQueue||inlineRun||Native.actualTransferBusy()||syncDay())return;inp.value='0';inp.dispatchEvent(new Event('input',{bubbles:true}));};
@@ -2809,10 +3052,10 @@ refreshBulkHome();
 
 function rqty86(v){return new Intl.NumberFormat('ru-RU',{maximumFractionDigits:6}).format(v);}
 function refreshProductFilters86(){
- const t=moscowNow(),query=$('query').value,view=$('view').value,totals={all:0,valid:0,expired:0,unknown:0};
+ const t=moscowNow(),query=$('query').value,view=$('view').value,totals={all:0,valid:0,expired:0,unknown:0,soon:0};
  for(const [name,p] of Object.entries(state.products)){
   if(!productSearch86(name,query)||!productVisible92(name))continue;
-  totals.all++;totals[expiryInfo(p,t,name).color]++;
+  totals.all++;totals[expiryInfo(p,t,name).color]++;if(expiryMatches99(p,t,name,'soon'))totals.soon++;
  }
  for(const btn of $('productFilters86').querySelectorAll('button')){
   btn.setAttribute('aria-pressed',String(btn.dataset.view===view));btn.querySelector('.filter-count').textContent=totals[btn.dataset.view];
@@ -2827,6 +3070,7 @@ function showProducts86(filter='all'){
  onlyPending92=false;selectShiftPage('products');$('query').value='';$('view').value=filter;render();window.scrollTo(0,0);
 }
 for(const b of $('productFilters86').querySelectorAll('button'))b.onclick=()=>{$('view').value=b.dataset.view;render();};
+$('sortProducts99').onchange=render;
 $('clearQuery86').onclick=()=>{$('query').value='';render();$('query').focus();};
 $('collapseProducts86').onclick=()=>{opened.clear();render();};
 $('metricValid').onclick=()=>showProducts86('valid');
@@ -3286,6 +3530,7 @@ function refreshProductEdit91(){
  const busy=!!morningQueue||!!inlineRun||Native.actualTransferBusy();
  for(const id of ['executor','import','runMakerQA','runNativeFixture','runActualFixture'])if($(id))$(id).disabled=busy;
  for(const e of $('list').querySelectorAll('.fields input,.batch-edit button,.zero-arugula95'))e.disabled=busy;
+ refreshQty99();
 }
 function saveMorningDraft91(){
  if(!morningDraftEligible91(morningMode,morningWorking,morningOriginal,morningDirty,moscowNow())||morningQueue||inlineRun||Native.actualTransferBusy())return false;

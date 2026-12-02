@@ -53,7 +53,7 @@ public final class MainActivity extends Activity {
  }
  private void applyAppearance(String theme){
   boolean light="light".equals(theme);
-  int bg=Color.parseColor(light?"#f4f5f8":"#101116"),nav=Color.parseColor(light?"#ffffff":"#191b23");
+  int bg=Color.parseColor(light?"#edf2f5":"#0e1924"),nav=Color.parseColor(light?"#ffffff":"#152431");
   getWindow().setStatusBarColor(bg);getWindow().setNavigationBarColor(nav);
   android.view.View decor=getWindow().getDecorView();
   int flags=decor.getSystemUiVisibility(),mask=android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
@@ -118,6 +118,14 @@ public final class MainActivity extends Activity {
   });}
   @JavascriptInterface public void cashRequestExactAlarm(){runOnUiThread(()->{if(android.os.Build.VERSION.SDK_INT>=31&&!CashReminder.exact(MainActivity.this))try{startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,android.net.Uri.parse("package:"+getPackageName())));}catch(Exception e){note("Открой настройки точных будильников Android.");}else CashReminder.schedule(MainActivity.this);});}
 
+  @JavascriptInterface public String productImage99(String key){
+   if(key==null||!key.matches("(cheesecake|bacon|ham|shake|icecream|cheese|coleslaw|tomatoes|onion|iceberg|arugula|wings|bites|strips-hs|strips-or|fillet-hs|fillet-or|drumstick|crab|patties|nuggets|shrimp)/(ample|normal|late|soon|today|expired|unknown)"))return "";
+   try(InputStream in=getAssets().open("product99/"+key+".webp")){
+    ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[4096];int n;
+    while((n=in.read(buf))!=-1){if(out.size()+n>90000)return "";out.write(buf,0,n);}
+    return "data:image/webp;base64,"+android.util.Base64.encodeToString(out.toByteArray(),android.util.Base64.NO_WRAP);
+   }catch(IOException e){return "";}
+  }
   @JavascriptInterface public String forestImage98(String key){
    if(key==null||!key.matches("(spring|summer|autumn|winter)-(predawn|dawn|morning|noon|day|sunset|night)"))return "";
    try(InputStream in=getAssets().open("season98/"+key+".webp")){

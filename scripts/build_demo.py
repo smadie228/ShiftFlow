@@ -43,7 +43,7 @@ def main():
     key=out/'demo-signing.jks'
     if not key.exists():
         run(choose(jdk,'keytool'),'-genkeypair','-keystore',key,'-storetype','JKS','-alias','shiftflow-demo','-storepass','android','-keypass','android','-dname','CN=ShiftFlow Demo','-keyalg','RSA','-keysize','2048','-validity','10000','-noprompt')
-    apk=out/'ShiftFlow-v9.8-demo.apk'
+    apk=out/'ShiftFlow-v9.9-demo.apk'
     run(choose(bt,'apksigner'),'sign','--ks',key,'--ks-key-alias','shiftflow-demo','--ks-pass','pass:android','--key-pass','pass:android','--out',apk,out/'aligned.apk')
     run(choose(bt,'apksigner'),'verify','--verbose',apk)
     print('BUILD PASS:',apk)

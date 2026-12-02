@@ -10,11 +10,11 @@ window.Date=class extends OriginalDate{constructor(...a){super(...(a.length?a:[d
 window.confirm=()=>true;
 window.Native=new Proxy({
 readJournal:()=>demoJournal,readDraft:()=>'',saveJournal:s=>{demoJournal=s;return true;},liveEnabled:()=>false,actualTransferBusy:()=>false,transferScreenReady:()=>true,actualTransferState:()=> '{}',
-newBatchId:()=> 'local/'+crypto.randomUUID(),appVersion:()=> '9.8 · Demo',homeShortcutPinned:()=>true,readAppearance:()=>demoTheme,setAppearance:v=>{demoTheme=v;},readCashBook:()=>demoCash,saveCashBook:v=>{demoCash=v;return true;},cashPrivacy:()=>{},cashSchedule:()=>{},cashReminderStatus:()=>JSON.stringify({notifications:true,exact:true}),takeCashOpen:()=>false
+newBatchId:()=> 'local/'+crypto.randomUUID(),appVersion:()=> '9.9 · Demo',homeShortcutPinned:()=>true,readAppearance:()=>demoTheme,setAppearance:v=>{demoTheme=v;},readCashBook:()=>demoCash,saveCashBook:v=>{demoCash=v;return true;},cashPrivacy:()=>{},cashSchedule:()=>{},cashReminderStatus:()=>JSON.stringify({notifications:true,exact:true}),takeCashOpen:()=>false
 },{get:(o,k)=>o[k]||(()=> '')});
 </script>"""
 with tempfile.TemporaryDirectory(prefix='shiftflow-preview-') as tmp:
-    p=Path(tmp);shutil.copy2(root/'native/assets/module-art.webp',p/'module-art.webp');shutil.copytree(root/'native/assets/season98',p/'season98');page=p/'preview.html';page.write_text(html.replace('<script>',mock+'<script>',1),encoding='utf-8')
+    p=Path(tmp);shutil.copy2(root/'native/assets/module-art.webp',p/'module-art.webp');shutil.copytree(root/'native/assets/season98',p/'season98');shutil.copytree(root/'native/assets/product99',p/'product99');page=p/'preview.html';page.write_text(html.replace('<script>',mock+'<script>',1),encoding='utf-8')
     browser=subprocess.Popen([chrome,'--headless=new','--no-first-run','--disable-extensions','--disable-background-networking','--disable-sync','--remote-debugging-port=0','--remote-debugging-address=127.0.0.1','--remote-allow-origins=*','--user-data-dir='+str(p/'profile'),page.as_uri()],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     try:
         for i in range(60):
@@ -168,6 +168,70 @@ with tempfile.TemporaryDirectory(prefix='shiftflow-preview-') as tmp:
         js("$('calCancel98').click()")
         assert js("realDate98.value===realValue98&&!calendar98.open")
         print('PASS 28 local seasonal images; preview and auto; calendar limits, cancel, exact date/time and empty time guard',flush=True)
+        # Seven local variants for every product, all decode. Actual working fields are not replaced.
+        js("""window.variant99Result=null;const keys=[...new Set([...document.styleSheets[0].cssRules].flatMap(r=>[...r.cssText.matchAll(/data-art94="([^"]+)"/g)].map(m=>m[1])))];Promise.all(keys.flatMap(k=>['ample','normal','late','soon','today','expired','unknown'].map(s=>new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i.naturalWidth>0);i.onerror=()=>resolve(false);i.src='product99/'+k+'/'+s+'.webp'})))).then(v=>window.variant99Result=v)""")
+        for _ in range(80):
+            if js("variant99Result!==null"):break
+            time.sleep(.1)
+        assert js("variant99Result.length===154&&variant99Result.every(Boolean)")
+        js("""Native.transferHold94=()=>'';Native.actualTransferBusy=()=>false;$('message').textContent='';bulkQueueText='';morningQueueText='';$('bulkStatus').textContent='';showProducts86('all');$('query').value='';opened.clear();render();""")
+        for _ in range(40):
+            if js("[...$('list').querySelectorAll('.product-art94')].every(e=>e.dataset.loadedArt99)"):break
+            time.sleep(.1)
+        assert js("$('list').querySelectorAll('.product-art94').length===22&&[...$('list').querySelectorAll('.product-art94')].every(e=>e.dataset.loadedArt99)")
+        for theme in ('dark','light'):
+            js(f"setAppearance86('{theme}');window.scrollTo(0,0)")
+            screenshot('products-top-'+theme+'.png')
+            js("window.scrollTo(0,$('list').getBoundingClientRect().top+window.scrollY-$('list').previousElementSibling.offsetHeight-12)")
+            screenshot('products-'+theme+'.png')
+        # Force each storage state on the same existing drawing, not a second image.
+        js("""$('query').value='Руккола';opened.add('Руккола');render();window.art99=$('list').querySelector('.product-art94');window.row99=art99.closest('.product-card');window.in99=row99.querySelector('input[type=number]');in99.focus();window.bef99=JSON.stringify(state);""")
+        for stage in ('ample','normal','late','soon','today','expired','unknown'):
+            js(f"paintProduct99(art99,'{stage}')")
+            for _ in range(30):
+                if js(f"art99.dataset.loadedArt99==='arugula/{stage}'"):break
+                time.sleep(.05)
+            assert js(f"art99.dataset.loadedArt99==='arugula/{stage}'&&row99.isConnected&&in99.isConnected&&document.activeElement===in99&&JSON.stringify(state)===bef99&&row99.querySelectorAll('.product-art94').length===1")
+        # Actual stepper writes only the selected quantity field through existing handler.
+        js("""window.q99=row99.querySelector('.quantity-step99');window.batch99=state.products['Руккола'].batches[0];window.other99=JSON.stringify(batch99.fields.filter(x=>x.label!=='Количество пакетов'));window.qold99=Number(q99.querySelector('input').value);q99.querySelector('[data-delta99="1"]').click()""")
+        assert js("Number(batch99.fields.find(x=>x.label==='Количество пакетов').value)===qold99+1&&JSON.stringify(batch99.fields.filter(x=>x.label!=='Количество пакетов'))===other99")
+        js("q99.querySelector('[data-delta99=\"-1\"]').click()")
+        assert js("Number(batch99.fields.find(x=>x.label==='Количество пакетов').value)===qold99")
+        js("Native.actualTransferBusy=()=>true;refreshProductEdit91()")
+        assert js("[...q99.querySelectorAll('button')].every(b=>b.disabled)")
+        # Integrated state transition follows the synthetic clock without rerendering a form.
+        js("Native.actualTransferBusy=()=>false;refreshProductEdit91();$('query').value='Чизкейк';opened.add('Чизкейк с солёной карамелью');render()")
+        js("""window.clockProduct99=state.products['Чизкейк с солёной карамелью'];window.clockBatch99=clockProduct99.batches[0];window.clockField99=clockBatch99.fields.find(f=>f.type==="datetime-local"&&/срок.*этикетк/i.test(f.label));window.oldDeadline99=clockField99.value;window.oldClock99=demoNow;clockField99.value='2025-01-15T10:05';window.clockArt99=$('list').querySelector('.product-art94');window.clockInput99=$('list').querySelector('input[type=number]');clockInput99.focus();refreshLiveCards();""")
+        assert js("clockArt99.dataset.storage99==='today'")
+        js("demoNow=Date.parse('2025-01-15T10:05:00+03:00');refreshLiveCards()")
+        for _ in range(30):
+            if js("clockArt99.dataset.loadedArt99==='cheesecake/expired'"):break
+            time.sleep(.05)
+        assert js("clockArt99.dataset.storage99==='expired'&&clockArt99.dataset.loadedArt99==='cheesecake/expired'&&clockInput99.isConnected&&document.activeElement===clockInput99")
+        js("clockField99.value=oldDeadline99;demoNow=oldClock99;refreshLiveCards();clockInput99.blur()")
+        print('PASS clock-driven main-image transition on the same form without losing focus',flush=True)
+        js("opened.clear();$('query').value='';render();$('sortProducts99').value='name';$('sortProducts99').dispatchEvent(new Event('change'))")
+        assert js("renderedNames96.length===22&&renderedNames96.every((n,i,a)=>i===0||a[i-1].localeCompare(n,'ru')<=0)")
+        js("$('view').value='soon';render()")
+        assert js("renderedNames96.every(n=>expiryMatches99(state.products[n],moscowNow(),n,'soon'))")
+        js("$('sortProducts99').value='catalog';$('view').value='all';render()")
+        print('PASS 154 local graded variants; exact main-image replacement, stable input/focus, quantity guard, sort and expiry filter',flush=True)
+        for width in (320,390,768,1024):
+            call('Emulation.setDeviceMetricsOverride',dict(width=width,height=844,deviceScaleFactor=2,mobile=width<650))
+            for theme in ('dark','light'):
+                js(f"setAppearance86('{theme}');showProducts86('all')")
+                assert js("document.documentElement.scrollWidth<=innerWidth&&$('list').querySelectorAll('.product-art94').length===22")
+                assert js("[...$('productFilters86').querySelectorAll('button')].every(e=>e.getBoundingClientRect().right<=innerWidth&&e.getBoundingClientRect().left>=0)")
+                assert js("[...$('list').querySelectorAll('.product-title-row')].every(e=>getComputedStyle(e).display==='block'&&e.firstElementChild.getBoundingClientRect().width>=e.getBoundingClientRect().width-1)")
+        print('PASS redesigned list at 8 theme/width combinations; all five filters visible and full-width names',flush=True)
+        call('Emulation.setDeviceMetricsOverride',dict(width=390,height=844,deviceScaleFactor=2,mobile=True))
+        for theme in ('dark','light'):
+            js(f"setAppearance86('{theme}');selectShiftPage('settings');window.scrollTo(0,0)")
+            screenshot('settings-'+theme+'.png')
+            assert js("document.documentElement.scrollWidth<=innerWidth")
+            js("showReportDay();window.scrollTo(0,0)")
+            screenshot('reports-'+theme+'.png')
+            assert js("document.documentElement.scrollWidth<=innerWidth")
         ws.close()
     finally:
         browser.terminate()
