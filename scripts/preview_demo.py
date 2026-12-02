@@ -10,7 +10,7 @@ window.Date=class extends OriginalDate{constructor(...a){super(...(a.length?a:[d
 window.confirm=()=>true;
 window.Native=new Proxy({
 readJournal:()=>demoJournal,readDraft:()=>'',saveJournal:s=>{demoJournal=s;return true;},liveEnabled:()=>false,actualTransferBusy:()=>false,transferScreenReady:()=>true,actualTransferState:()=> '{}',
-newBatchId:()=> 'local/'+crypto.randomUUID(),appVersion:()=> '9.3 · Demo',homeShortcutPinned:()=>true,readAppearance:()=>demoTheme,setAppearance:v=>{demoTheme=v;},readCashBook:()=>demoCash,saveCashBook:v=>{demoCash=v;return true;},cashPrivacy:()=>{},cashSchedule:()=>{},cashReminderStatus:()=>JSON.stringify({notifications:true,exact:true}),takeCashOpen:()=>false
+newBatchId:()=> 'local/'+crypto.randomUUID(),appVersion:()=> '9.4 · Demo',homeShortcutPinned:()=>true,readAppearance:()=>demoTheme,setAppearance:v=>{demoTheme=v;},readCashBook:()=>demoCash,saveCashBook:v=>{demoCash=v;return true;},cashPrivacy:()=>{},cashSchedule:()=>{},cashReminderStatus:()=>JSON.stringify({notifications:true,exact:true}),takeCashOpen:()=>false
 },{get:(o,k)=>o[k]||(()=> '')});
 </script>"""
 with tempfile.TemporaryDirectory(prefix='shiftflow-preview-') as tmp:
@@ -42,6 +42,13 @@ with tempfile.TemporaryDirectory(prefix='shiftflow-preview-') as tmp:
             time.sleep(.2)
         assert js("document.querySelector('.hero .kicker').textContent.includes('ДЕМО')&&source.restaurant==='DEMO-001'")
         assert js("document.querySelectorAll('#list>.product-card').length===22")
+        assert js("new Set([...document.querySelectorAll('#list>.product-card .product-art94')].map(e=>e.dataset.art94)).size===22")
+        js("""window.art94Result=null;const urls=[...document.styleSheets[0].cssRules].flatMap(r=>[...r.cssText.matchAll(/data:image\\/webp;base64,[A-Za-z0-9+/=]+/g)].map(m=>m[0]));Promise.all([...new Set(urls)].map(src=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i.naturalWidth>0);i.onerror=()=>resolve(false);i.src=src}))).then(v=>window.art94Result={total:v.length,ok:v.filter(Boolean).length});""")
+        for _ in range(50):
+            if js("art94Result!==null"):break
+            time.sleep(.1)
+        assert js("art94Result.total===28&&art94Result.ok===28")
+        print('PASS 28 distinct embedded WebP resources, all decode and match catalogue',flush=True)
         assert js("document.documentElement.scrollWidth<=innerWidth")
         target=root/'docs/screenshots';target.mkdir(parents=True,exist_ok=True)
         def screenshot(name):
@@ -51,17 +58,22 @@ with tempfile.TemporaryDirectory(prefix='shiftflow-preview-') as tmp:
         screenshot('home-dark.png')
         js("setAppearance86('light');$('shiftNavHome').click();window.scrollTo(0,0)")
         screenshot('home-light.png')
-        js("setAppearance86('dark');showProducts86('all');$('list').scrollIntoView({block:'start'});")
+        js("setAppearance86('dark');showProducts86('all');window.scrollTo(0,$('list').getBoundingClientRect().top+window.scrollY-120);")
         screenshot('products.png')
         js("$('shiftNavCash91').click();")
         js("[...$('cashBody').querySelectorAll('button')].find(b=>b.textContent==='Тестовый подсчёт').click()")
         assert js("cashMode==='test'&&cashData.active===null&&document.querySelectorAll('.cash-denom').length===13")
         screenshot('cash.png')
         js("$('cashCloseScreen').click();$('shiftNavHome').click();$('openMorning').click();")
-        assert js("document.querySelectorAll('.wizard-product').length===7")
+        assert js("document.querySelectorAll('.wizard-product').length===7&&new Set([...document.querySelectorAll('.wizard-product .product-art94')].map(x=>x.dataset.art94)).size===7")
         screenshot('morning.png')
         js("$('closeMorning').click();showProducts86('all');$('bulkTransfer').click()")
         assert js("morningQueue===null&&Native.liveEnabled()===false")
+        js("Native.transferHold94=()=> 'rate';refreshOverview91(true);render();window.sent94=0;Native.startActualTransfer=()=>sent94++;startAllQueue(false)")
+        assert js("morningQueue===null&&sent94===0&&!$('accessHold94').hidden&&$('bulkTransfer').disabled&&[...$('list').querySelectorAll('button')].filter(e=>e.textContent==='Перенести в QVALON').every(e=>e.disabled)")
+        js("Native.transferHold94=()=>'';refreshOverview91(true);render()")
+        assert js("$('accessHold94').hidden&&morningQueue===null&&sent94===0")
+        print('PASS simulated access hold blocks all automatic launches, release never starts a queue',flush=True)
         assert js("document.querySelectorAll('.module-art93').length===4")
         js("window.sprite93=new Image();sprite93.src='module-art.webp'")
         for _ in range(20):

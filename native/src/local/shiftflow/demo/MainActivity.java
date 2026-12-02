@@ -24,7 +24,7 @@ public final class MainActivity extends Activity {
   WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setBlockNetworkLoads(true);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
   web.setWebViewClient(new WebViewClient(){
    @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}
-   @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));}
+   @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){String u=r.getUrl().toString();if(u.startsWith("data:image/webp;base64,")&&u.length()<=131072)return null;return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));}
   });
   web.setWebChromeClient(new WebChromeClient(){
    @Override public boolean onJsAlert(WebView w,String u,String m,JsResult r){new AlertDialog.Builder(MainActivity.this).setMessage(m).setPositiveButton("ОК",(d,i)->r.confirm()).setOnCancelListener(d->r.cancel()).show();return true;}
@@ -135,10 +135,17 @@ public final class MainActivity extends Activity {
    }catch(Exception e){return false;}
   }
   @JavascriptInterface public boolean liveEnabled(){return Deployment.LIVE_ENABLED;}
+  @JavascriptInterface public String transferHold94(){return TaskNavigator.accessHold94(MainActivity.this);}
+  @JavascriptInterface public void reviewAccessHold94(){runOnUiThread(()->{
+   String hold=TaskNavigator.accessHold94(MainActivity.this);if(hold.isEmpty()){note("Остановки по доступу нет.");return;}
+   if(TaskNavigator.current!=null&&TaskNavigator.current.busy()){note("Сначала заверши текущую проверку.");return;}
+   new AlertDialog.Builder(MainActivity.this).setTitle("Проверка доступа").setMessage(TransferAccessPolicy94.message(hold)+"\n\nСнимать остановку можно только после восстановления доступа в QVALON и подтверждения администратором допустимости автоматизации. Если ограничение действует, не повторяй перенос.").setNegativeButton("Оставить остановку",null).setPositiveButton("Доступ разрешён",(dialog,which)->{if(!TaskNavigator.releaseAccessHold94(MainActivity.this)){note("Остановку снять не удалось.");return;}if(web!=null)web.evaluateJavascript("if(window.nativeReturned)window.nativeReturned()",null);note("Остановка снята. Новая сверка запускается только вручную.");}).show();
+  });}
   @JavascriptInterface public boolean actualTransferBusy(){return TaskNavigator.current!=null&&TaskNavigator.current.actualBusy();}
   @JavascriptInterface public String actualTransferProgress93(){TaskNavigator service=TaskNavigator.current;return service==null?"{\"status\":\"idle\"}":service.actualProgress93();}
   @JavascriptInterface public String actualTransferState(String d,String r,String e,String p,String id){return BatchTransfer.status(MainActivity.this,d,r,e,p,id);}
   @JavascriptInterface public void startActualTransfer(String payload){runOnUiThread(()->{
+   String hold94=TaskNavigator.accessHold94(MainActivity.this);if(!hold94.isEmpty()){transferStartError(TransferAccessPolicy94.message(hold94));return;}
    if(!Deployment.LIVE_ENABLED){transferStartError("Демо: рабочий QVALON отключён.");return;}
    if(!TaskNavigator.screenReady(MainActivity.this)){transferStartError("Телефон заблокирован. Разблокируй и продолжи.");return;}
    if(TaskNavigator.current==null){transferStartError("Включи службу ShiftFlow в специальных возможностях.");return;}
@@ -153,6 +160,7 @@ public final class MainActivity extends Activity {
   });}
   @JavascriptInterface public String sourceRecoveryState(){return BatchTransfer.recoveryStatus(MainActivity.this);}
   @JavascriptInterface public void restoreSourceRecord(){runOnUiThread(()->{
+   String hold94=TaskNavigator.accessHold94(MainActivity.this);if(!hold94.isEmpty()){note(TransferAccessPolicy94.message(hold94));return;}
    if(!Deployment.LIVE_ENABLED){note("Демо: рабочий QVALON отключён.");return;}
    if(TaskNavigator.current==null){note("Включи службу ShiftFlow в специальных возможностях.");return;}
    if(TaskNavigator.current.busy()){note("Уже выполняется операция.");return;}
@@ -178,6 +186,7 @@ public final class MainActivity extends Activity {
   @JavascriptInterface public void importJson(){runOnUiThread(()->{try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("application/json").addCategory(Intent.CATEGORY_OPENABLE),10);}catch(Exception e){note("Не удалось открыть выбор файла.");}});}
   @JavascriptInterface public void exportJson(String filename,String json){runOnUiThread(()->{if(json==null||json.length()>24000000){note("Архив слишком большой для экспорта.");return;}pendingExport=json;try{startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,filename.replaceAll("[^A-Za-z0-9_.-]","_")),11);}catch(Exception e){pendingExport=null;note("Не удалось открыть сохранение файла.");}});}
   @JavascriptInterface public void discover(String payload){runOnUiThread(()->{
+   String hold94=TaskNavigator.accessHold94(MainActivity.this);if(!hold94.isEmpty()){note(TransferAccessPolicy94.message(hold94));return;}
    if(!Deployment.LIVE_ENABLED){note("Демо: рабочий QVALON отключён.");return;}
    final JSONObject t;try{t=new JSONObject(payload);ZonedDateTime now=ZonedDateTime.now(ZoneId.of("Europe/Moscow"));String day=now.toLocalDate().toString();if(!Deployment.RESTAURANT_ID.equals(t.getString("restaurant"))||!day.concat("T00:01").equals(t.getString("start"))||!day.concat("T23:59").equals(t.getString("deadline"))||t.getString("executor").trim().isEmpty()||now.toLocalTime().isBefore(LocalTime.of(0,1)))throw new Exception();}catch(Exception e){note("План не соответствует сегодняшней задаче.");return;}
    if(TaskNavigator.current==null){new AlertDialog.Builder(MainActivity.this).setTitle("Разрешение Android").setMessage("Один раз включи сервис ShiftFlow — изолированный стенд в специальных возможностях. Он только читает и открывает назначенную карточку. После включения вернись сюда и нажми поиск.").setPositiveButton("Открыть настройки",(d,i)->startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))).setNegativeButton("Не сейчас",null).show();return;}

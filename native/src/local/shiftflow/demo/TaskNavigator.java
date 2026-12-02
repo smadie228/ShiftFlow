@@ -71,6 +71,7 @@ public final class TaskNavigator extends AccessibilityService{
  boolean beginActual(BatchTransfer transfer)throws Exception{
   if(!Deployment.LIVE_ENABLED)throw new IllegalStateException("Демонстрационный режим");
   if(busy())return false;
+  String hold=accessHold94(this);if(!hold.isEmpty())throw new IllegalStateException(TransferAccessPolicy94.message(hold));
   transfer.preflight();begin(transfer.target());writer=transfer;publishProgress93();return true;
  }
  boolean beginFixture(String run){
@@ -80,7 +81,27 @@ public final class TaskNavigator extends AccessibilityService{
  boolean isFixtureRun(String run){return fixtureRunner!=null&&fixtureRunner.isRunning(run);}
  void cancelFixture(){if(fixtureRunner!=null)fixtureRunner.cancel();}
  @Override public void onDestroy(){cancelActualFixture();cancelFixture();if(writer!=null)writer.fail("Служба остановлена");running=false;h.removeCallbacks(tick);if(current==this)current=null;super.onDestroy();}
+ static String accessHold94(android.content.Context c){
+  try{if(!emergencyHold94.isEmpty())return emergencyHold94;String v=c.getSharedPreferences("transfer-access-hold-v1",android.content.Context.MODE_PRIVATE).getString("reason","");return v.isEmpty()||TransferAccessPolicy94.known(v)?v:"storage";}catch(Exception e){return "storage";}
+ }
+ static boolean releaseAccessHold94(android.content.Context c){
+  try{boolean ok=c.getSharedPreferences("transfer-access-hold-v1",android.content.Context.MODE_PRIVATE).edit().remove("reason").remove("at").commit();if(ok)emergencyHold94="";return ok;}catch(Exception e){return false;}
+ }
+ private static volatile String emergencyHold94="";
+ private String detectAccessHold94(AccessibilityNodeInfo root){
+  for(AccessibilityNodeInfo node:all(root)){
+   if(!node.isVisibleToUser()||node.isEditable()||node.getPackageName()==null||!PKG.contentEquals(node.getPackageName()))continue;
+   String kind=TransferAccessPolicy94.classify(text(node));if(!kind.isEmpty())return kind;
+  }
+  return "";
+ }
+ private void stopForAccess94(String kind){
+  emergencyHold94=kind;
+  try{if(getSharedPreferences("transfer-access-hold-v1",MODE_PRIVATE).edit().putString("reason",kind).putLong("at",System.currentTimeMillis()).commit())emergencyHold94="";}catch(Exception ignored){}
+  finish(false,TransferAccessPolicy94.message(kind));
+ }
  void begin(JSONObject t){
+  String hold=accessHold94(this);if(!hold.isEmpty()||!emergencyHold94.isEmpty())throw new IllegalStateException(TransferAccessPolicy94.message(hold.isEmpty()?emergencyHold94:hold));
   if(!Deployment.LIVE_ENABLED)throw new IllegalStateException("Демонстрационный режим");
   cancelFixture();h.removeCallbacks(tick);writer=null;startingWork=false;readbackReopened=false;transientWindow=0;target=t;searchDate=LocalDate.now(ZoneId.of("Europe/Moscow"));day=searchDate.format(DateTimeFormatter.ofPattern("dd.MM.yy",Locale.ROOT));searchRound=1;stationary=0;lastViewport="";executor=t.optString("executor").trim();product=t.optString("product","").trim();productCount=productRequired=-1;liveFields=new JSONArray();readbackComplete=false;leaveOpen=t.optBoolean("leaveOpen",false);taskId="";responseId="";status="";expandedId="";stage=steps=backs=scrolls=loading=tabTries=0;refreshed=cleared=atTop=false;visited.clear();started=SystemClock.elapsedRealtime();lockedSince=0;running=true;result="{\"status\":\"running\"}";h.postDelayed(tick,1200);
  }
@@ -205,6 +226,7 @@ public final class TaskNavigator extends AccessibilityService{
   return b.toString();
  }
  private void retryTaskSearch(String reason){
+  if(writer!=null){finish(false,"Поиск не подтверждён. "+reason+" Проверь связь и задачу вручную. Автоматический повтор синхронизации отменён.");return;}
   if(!RoutineSearchPolicy.canRetry(searchRound)){
    finish(false,"Не найдена рутина за "+day+" (МСК) после "+searchRound+" циклов поиска. "+reason+" Проверь наличие сегодняшней задачи в QVALON.");return;
   }
@@ -238,6 +260,7 @@ public final class TaskNavigator extends AccessibilityService{
    if(writer!=null&&writer.started&&++transientWindow>12){finish(false,"QVALON перестал быть активным. Запись не подтверждена");return;}
    later();return;
   }transientWindow=0;
+  String restricted=detectAccessHold94(r);if(!restricted.isEmpty()){stopForAccess94(restricted);return;}
   try{
    if(stage==0){
     if(findId(r,"rvQuickSurveyQuestions")!=null){finish(false,"В QVALON открыта форма редактирования. Заверши её вручную, затем повтори поиск.");return;}

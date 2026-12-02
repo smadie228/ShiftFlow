@@ -20,3 +20,7 @@ jobs:
           mkdir -p build/pacing-test
           javac -encoding UTF-8 -d build/pacing-test native/src/local/shiftflow/demo/TransferPace.java tests/java/TransferPaceTest.java
           java -cp build/pacing-test local.shiftflow.demo.TransferPaceTest
+      - run: |
+          mkdir -p build/access-test
+          javac -encoding UTF-8 -d build/access-test native/src/local/shiftflow/demo/TransferAccessPolicy94.java tests/java/TransferAccessPolicy94Test.java
+          java -cp build/access-test local.shiftflow.demo.TransferAccessPolicy94Test
