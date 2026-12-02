@@ -23,14 +23,25 @@ public final class MainActivity extends Activity {
  private volatile boolean cashOpenPending;
  public static final String TARGET="com.mdaudit.qvalon.md";
  @Override public void onCreate(Bundle b){
-  super.onCreate(b);
+  super.onCreate(b);refreshPinnedIcon98();
   cashOpenPending=getIntent()!=null&&getIntent().getBooleanExtra("cashOpen",false);if(getIntent()!=null)getIntent().removeExtra("cashOpen");CashReminder.channel(this);
   applyAppearance(getPreferences(MODE_PRIVATE).getString("appearance-v1","dark"));
   web=new WebView(this);applyAppearance(getPreferences(MODE_PRIVATE).getString("appearance-v1","dark"));setContentView(web,new ViewGroup.LayoutParams(-1,-1));
   WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setBlockNetworkLoads(true);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
   web.setWebViewClient(new WebViewClient(){
    @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}
-   @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){String u=r.getUrl().toString();if(u.startsWith("data:image/webp;base64,")&&u.length()<=131072)return null;return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));}
+   @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
+    String u=r.getUrl().toString();
+    if(u.startsWith("data:image/webp;base64,")&&u.length()<=131072)return null;
+    final String local="https://qvalon-auto.invalid/";
+    if(u.startsWith(local)){
+     String name=u.substring(local.length());
+     if("module-art.webp".equals(name)||name.matches("season98/(spring|summer|autumn|winter)-(predawn|dawn|morning|noon|day|sunset|night)\\.webp")){
+      try{return new WebResourceResponse("image/webp",null,getAssets().open(name));}catch(IOException ignored){}
+     }
+    }
+    return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
+   }
   });
   web.setWebChromeClient(new WebChromeClient(){
    @Override public boolean onJsAlert(WebView w,String u,String m,JsResult r){new AlertDialog.Builder(MainActivity.this).setMessage(m).setPositiveButton("ОК",(d,i)->r.confirm()).setOnCancelListener(d->r.cancel()).show();return true;}
@@ -57,7 +68,7 @@ public final class MainActivity extends Activity {
  @Override protected void onResume(){super.onResume();resumed96=true;notifyReturn96();}
  @Override protected void onPause(){resumed96=false;returnHandler96.removeCallbacks(returnCallback96);super.onPause();}
  @Override protected void onNewIntent(Intent i){super.onNewIntent(i);if(i!=null&&i.getBooleanExtra("cashOpen",false)){cashOpenPending=true;i.removeExtra("cashOpen");}notifyReturn96();}
- @Override public void onBackPressed(){web.evaluateJavascript("if(document.getElementById('cashScreen')?.classList.contains('open')){cashBack();true}else if(document.getElementById('morningScreen')?.classList.contains('open')){document.getElementById('closeMorning').click();true}else if(document.getElementById('historyScreen')?.classList.contains('open')){document.getElementById('closeHistory').click();true}else if(document.getElementById('planScreen')?.classList.contains('open')){document.getElementById('closePlan').click();true}else if(typeof shiftPage!=='undefined'&&shiftPage!=='home'){selectShiftPage('home');true}else{false}",v->{if(!"true".equals(v))super.onBackPressed();});}
+ @Override public void onBackPressed(){web.evaluateJavascript("if(window.closeCalendar98&&window.closeCalendar98()){true}else if(document.getElementById('cashScreen')?.classList.contains('open')){cashBack();true}else if(document.getElementById('morningScreen')?.classList.contains('open')){document.getElementById('closeMorning').click();true}else if(document.getElementById('historyScreen')?.classList.contains('open')){document.getElementById('closeHistory').click();true}else if(document.getElementById('planScreen')?.classList.contains('open')){document.getElementById('closePlan').click();true}else if(typeof shiftPage!=='undefined'&&shiftPage!=='home'){selectShiftPage('home');true}else{false}",v->{if(!"true".equals(v))super.onBackPressed();});}
  @Override protected void onActivityResult(int req,int res,Intent data){super.onActivityResult(req,res,data);
   if(req==10&&res==RESULT_OK&&data!=null&&data.getData()!=null){try(InputStream in=getContentResolver().openInputStream(data.getData())){String j=read(in,32*1024*1024);web.evaluateJavascript("window.nativeImportJson("+JSONObject.quote(j)+")",null);}catch(Exception e){note("Не удалось импортировать JSON.");}}
   if(req==11){String j=pendingExport;pendingExport=null;if(res==RESULT_OK&&data!=null&&data.getData()!=null&&j!=null){try(OutputStream out=getContentResolver().openOutputStream(data.getData(),"wt")){out.write(j.getBytes(StandardCharsets.UTF_8));note("Файл сохранён.");}catch(Exception e){note("Не удалось сохранить файл.");}}}
@@ -67,6 +78,17 @@ public final class MainActivity extends Activity {
  private boolean pinned(){
   try{android.content.pm.ShortcutManager manager=shortcuts();if(manager!=null)for(android.content.pm.ShortcutInfo i:manager.getPinnedShortcuts())if(HOME_SHORTCUT.equals(i.getId()))return true;}catch(Exception e){}
   return false;
+ }
+ private void refreshPinnedIcon98(){
+  try{
+   if(getPreferences(MODE_PRIVATE).getInt("shortcut-icon-version",0)>=54||!pinned())return;
+   android.content.pm.ShortcutManager manager=shortcuts();if(manager==null)return;
+   Intent open=new Intent(Intent.ACTION_MAIN,null,this,MainActivity.class).addCategory(Intent.CATEGORY_LAUNCHER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP);
+   android.content.pm.ShortcutInfo item=new android.content.pm.ShortcutInfo.Builder(this,HOME_SHORTCUT)
+    .setShortLabel("ShiftFlow").setLongLabel("ShiftFlow")
+    .setIcon(android.graphics.drawable.Icon.createWithResource(this,getApplicationInfo().icon)).setIntent(open).build();
+   if(manager.updateShortcuts(java.util.Collections.singletonList(item)))getPreferences(MODE_PRIVATE).edit().putInt("shortcut-icon-version",54).apply();
+  }catch(Exception ignored){}
  }
  private void pinHome(){
   try{
@@ -96,6 +118,16 @@ public final class MainActivity extends Activity {
   });}
   @JavascriptInterface public void cashRequestExactAlarm(){runOnUiThread(()->{if(android.os.Build.VERSION.SDK_INT>=31&&!CashReminder.exact(MainActivity.this))try{startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,android.net.Uri.parse("package:"+getPackageName())));}catch(Exception e){note("Открой настройки точных будильников Android.");}else CashReminder.schedule(MainActivity.this);});}
 
+  @JavascriptInterface public String forestImage98(String key){
+   if(key==null||!key.matches("(spring|summer|autumn|winter)-(predawn|dawn|morning|noon|day|sunset|night)"))return "";
+   try(InputStream in=getAssets().open("season98/"+key+".webp")){
+    ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[4096];int n;
+    while((n=in.read(buf))!=-1){if(out.size()+n>90000)return "";out.write(buf,0,n);}
+    return "data:image/webp;base64,"+android.util.Base64.encodeToString(out.toByteArray(),android.util.Base64.NO_WRAP);
+   }catch(IOException e){return "";}
+  }
+  @JavascriptInterface public boolean readForest98(){return getPreferences(MODE_PRIVATE).getBoolean("forest-v1",true);}
+  @JavascriptInterface public boolean saveForest98(boolean enabled){return getPreferences(MODE_PRIVATE).edit().putBoolean("forest-v1",enabled).commit();}
   @JavascriptInterface public String readAppearance(){return getPreferences(MODE_PRIVATE).getString("appearance-v1","dark");}
   @JavascriptInterface public void setAppearance(String theme){
    if(!"dark".equals(theme)&&!"light".equals(theme))return;

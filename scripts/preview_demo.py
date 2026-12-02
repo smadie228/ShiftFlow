@@ -10,11 +10,11 @@ window.Date=class extends OriginalDate{constructor(...a){super(...(a.length?a:[d
 window.confirm=()=>true;
 window.Native=new Proxy({
 readJournal:()=>demoJournal,readDraft:()=>'',saveJournal:s=>{demoJournal=s;return true;},liveEnabled:()=>false,actualTransferBusy:()=>false,transferScreenReady:()=>true,actualTransferState:()=> '{}',
-newBatchId:()=> 'local/'+crypto.randomUUID(),appVersion:()=> '9.7 · Demo',homeShortcutPinned:()=>true,readAppearance:()=>demoTheme,setAppearance:v=>{demoTheme=v;},readCashBook:()=>demoCash,saveCashBook:v=>{demoCash=v;return true;},cashPrivacy:()=>{},cashSchedule:()=>{},cashReminderStatus:()=>JSON.stringify({notifications:true,exact:true}),takeCashOpen:()=>false
+newBatchId:()=> 'local/'+crypto.randomUUID(),appVersion:()=> '9.8 · Demo',homeShortcutPinned:()=>true,readAppearance:()=>demoTheme,setAppearance:v=>{demoTheme=v;},readCashBook:()=>demoCash,saveCashBook:v=>{demoCash=v;return true;},cashPrivacy:()=>{},cashSchedule:()=>{},cashReminderStatus:()=>JSON.stringify({notifications:true,exact:true}),takeCashOpen:()=>false
 },{get:(o,k)=>o[k]||(()=> '')});
 </script>"""
 with tempfile.TemporaryDirectory(prefix='shiftflow-preview-') as tmp:
-    p=Path(tmp);shutil.copy2(root/'native/assets/module-art.webp',p/'module-art.webp');page=p/'preview.html';page.write_text(html.replace('<script>',mock+'<script>',1),encoding='utf-8')
+    p=Path(tmp);shutil.copy2(root/'native/assets/module-art.webp',p/'module-art.webp');shutil.copytree(root/'native/assets/season98',p/'season98');page=p/'preview.html';page.write_text(html.replace('<script>',mock+'<script>',1),encoding='utf-8')
     browser=subprocess.Popen([chrome,'--headless=new','--no-first-run','--disable-extensions','--disable-background-networking','--disable-sync','--remote-debugging-port=0','--remote-debugging-address=127.0.0.1','--remote-allow-origins=*','--user-data-dir='+str(p/'profile'),page.as_uri()],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     try:
         for i in range(60):
@@ -131,6 +131,43 @@ with tempfile.TemporaryDirectory(prefix='shiftflow-preview-') as tmp:
                 js("showProducts86('all');$('query').value='';render()")
                 assert js("document.documentElement.scrollWidth<=innerWidth&&document.querySelectorAll('#list .product-art94').length===22")
         print('PASS 8 responsive theme/width combinations, 22 product illustrations and scene layers',flush=True)
+        # Verify the full local seasonal set, not just the visible header.
+        js("""window.season98Result=null;Promise.all(Object.keys(forestNames98).flatMap(s=>Object.keys(forestPeriods98).map(p=>new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i.naturalWidth>0);i.onerror=()=>resolve(false);i.src=forestUrl98(s+'-'+p);})))) .then(v=>window.season98Result=v);""")
+        for _ in range(60):
+            if js("season98Result!==null"):break
+            time.sleep(.1)
+        assert js("season98Result.length===28&&season98Result.every(Boolean)")
+        call('Emulation.setDeviceMetricsOverride',dict(width=390,height=844,deviceScaleFactor=2,mobile=True))
+        js("setAppearance86('dark');$('message').textContent='';selectShiftPage('home');window.scrollTo(0,0);forestPreviewMode98={season:'winter',period:'night',key:'winter-night'};forestRefresh98()")
+        for _ in range(30):
+            if js("$('forestHero98').dataset.sceneKey98==='winter-night'"):break
+            time.sleep(.1)
+        assert js("$('forestHero98').dataset.sceneKey98==='winter-night'&&document.querySelectorAll('#forestHero98 img.shown98').length===1")
+        screenshot('season-winter-night.png')
+        js("$('forestAutoReturn98').click();showProducts86('all');$('query').value='';opened.add('Руккола');render()")
+        js("""window.sample98=document.createElement('input');sample98.type='date';sample98.value='2025-01-15';sample98.max='2025-01-15';document.body.append(sample98);window.changes98=0;sample98.addEventListener('change',()=>changes98++);sample98.click()""")
+        assert js("calendar98.open&&$('calGrid98').querySelectorAll('button').length===42")
+        assert js("calendar98.querySelector('[data-date98=\"2025-01-16\"]').disabled")
+        js("$('calYesterday98').click();$('calCancel98').click()")
+        assert js("sample98.value==='2025-01-15'&&changes98===0&&!calendar98.open")
+        js("sample98.click();$('calYesterday98').click();$('calApply98').click()")
+        assert js("sample98.value==='2025-01-14'&&changes98===1&&!calendar98.open")
+        js("sample98.click();$('calToday98').click()")
+        screenshot('calendar.png')
+        js("$('calCancel98').click();sample98.remove();window.dt98=document.createElement('input');dt98.type='datetime-local';dt98.value='2025-01-13T08:30';document.body.append(dt98);dt98.click();$('calToday98').click();$('calApply98').click()")
+        assert js("dt98.value==='2025-01-15T08:30'&&!calendar98.open")
+        js("dt98.value='';dt98.click();$('calToday98').click();$('calTime98').value='';$('calApply98').click()")
+        assert js("dt98.value===''&&calendar98.open")
+        js("window.closeCalendar98();dt98.remove();$('message').textContent='';$('query').value='Руккола';opened.add('Руккола');render()")
+        js("window.realDate98=$('list').querySelector('.product-card input[type=date]');window.realValue98=realDate98.value;realDate98.scrollIntoView({block:'center'});realDate98.click()")
+        assert js("calendar98.open&&cal98.input===realDate98")
+        screenshot('calendar-product-dark.png')
+        js("$('calCancel98').click();setAppearance86('light');realDate98.click()")
+        assert js("calendar98.open&&realDate98.value===realValue98")
+        screenshot('calendar-product-light.png')
+        js("$('calCancel98').click()")
+        assert js("realDate98.value===realValue98&&!calendar98.open")
+        print('PASS 28 local seasonal images; preview and auto; calendar limits, cancel, exact date/time and empty time guard',flush=True)
         ws.close()
     finally:
         browser.terminate()

@@ -379,7 +379,7 @@ public final class TaskNavigator extends AccessibilityService{
    if(TransferPace.lockTimedOut(lockedSince,SystemClock.elapsedRealtime())){finish(false,"Пауза блокировки превысила 10 минут. Разблокируй и продолжи после сверки.");return;}
    schedule96(1000);return;
   }
-  if(lockedSince!=0){long paused=Math.max(0,SystemClock.elapsedRealtime()-lockedSince);started+=paused;screenWait96.pause(paused);if(foreignSince96>=0)foreignSince96+=paused;if(writer!=null)writer.pauseWait96(paused);lockedSince=0;}
+  if(lockedSince!=0){long paused=Math.max(0,SystemClock.elapsedRealtime()-lockedSince);started+=paused;screenWait96.pause(paused);openingGate951.pause(paused);if(foreignSince96>=0)foreignSince96+=paused;if(writer!=null)writer.pauseWait96(paused);lockedSince=0;}
   if(++steps>(writer==null?500:1600)||SystemClock.elapsedRealtime()-started>(writer==null?120000:420000)){finish(false,"Время поиска/переноса за "+day+" (МСК) истекло. Этап "+stage+". Повтори после проверки связи.");return;}
   AccessibilityNodeInfo r=getRootInActiveWindow();
   if(r==null||r.getPackageName()==null||!PKG.contentEquals(r.getPackageName())){
