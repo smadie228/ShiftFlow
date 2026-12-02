@@ -44,6 +44,20 @@ final class BatchTransfer {
  private boolean morningTransfer(){return !morningIdentities.isEmpty();}
 
  boolean requiresFreshSync(){return !fixture;}
+ boolean routeReuseAllowed95(String taskId,String responseId){
+  if(fixture||recovery()||priorUnknown)return false;
+  if(!retry)return true;
+  return "saved".equals(priorLedger.optString("status"))&&VerifiedRoute95.id(taskId).equals(VerifiedRoute95.id(priorLedger.optString("taskId")))&&VerifiedRoute95.id(responseId).equals(VerifiedRoute95.id(priorLedger.optString("responseId")));
+ }
+ boolean readOnlyPastArugula95()throws Exception{
+  boolean zero=false;int quantities=0,expiries=0;String expiry="";
+  for(int i=0;i<fields.length();i++){
+   JSONObject f=fields.getJSONObject(i);String label=cleanLabel(f.getString("label")),type=f.getString("type"),value=f.getString("value");
+   if("Количество пакетов".equals(label)&&"number".equals(type)){quantities++;zero=zeroArugulaStock(product,label,type,value);}
+   if(label.toLowerCase(RU).contains("срок годности производителя")&&"datetime-local".equals(type)){expiries++;expiry=canon(type,value).substring(0,10);}
+  }
+  return !fixture&&!recovery()&&quantities==1&&expiries==1&&VerifiedRoute95.pastZero(product,zero,expiry,day);
+ }
  private boolean sameTarget(){return !task.isEmpty()&&!response.isEmpty()&&task.replaceAll("[^0-9]","").equals(priorLedger.optString("taskId").replaceAll("[^0-9]",""))&&response.replaceAll("[^0-9]","").equals(priorLedger.optString("responseId").replaceAll("[^0-9]",""));}
  private boolean sameIdentity(String actual,String wanted)throws Exception{
   JSONArray a=new JSONArray(actual),b=new JSONArray(wanted);int dates=0;
@@ -284,6 +298,7 @@ final class BatchTransfer {
   require(count>=0&&total>=0&&count<=total&&total<=30,"Счётчик партий не подтверждён");
   task=taskId;response=responseId;
   if(retry&&!priorLedger.optString("responseId").isEmpty())require(sameTarget(),"Изменилась карточка предыдущей попытки. Нужна сверка назначения.");
+  if(readOnlyPastArugula95())require(VerifiedRoute95.verifyOnlyCount(count,total,singleLocal),"Руккола: 0 пакетов, прошедший фактический срок. Нет одной однозначно сохранённой записи для сверки. Новая партия не открывалась.");
   if(count==0&&total==0){
    baselineCount=0;baselineTotal=0;expectedTotal=1;
    store("inflight","Пустая исходная позиция 0/0 подтверждена. Открываю редактор.");started=true;openedFromZero=true;
@@ -523,13 +538,13 @@ final class BatchTransfer {
     require(click(one(r,"android:id/button1")),"Подтверждение даты недоступно");dateChosen=false;next(3);return;
    }
    if(dateChosen){waitFor("Выбранная дата не подтверждена");return;}
-   require(click(selected),"Невозможно выбрать дату");dateChosen=true;waits=0;return;
+   require(selected.isEnabled()&&click(selected),"Фактическая дата "+wanted+" недоступна в календаре QVALON. Дата не изменена.");dateChosen=true;waits=0;return;
   }
   require(!dateChosen&&visible!=null,"Месяц календаря не распознан");
   long diff=java.time.temporal.ChronoUnit.MONTHS.between(YearMonth.from(visible),YearMonth.from(wanted));
   require(diff!=0&&Math.abs(diff)<=48,"Дата вне поддерживаемого диапазона");
   if(!oncePicker("month:"+YearMonth.from(visible),"Календарь не подтвердил переход на другой месяц"))return;
-  require(click(one(r,diff>0?"android:id/next":"android:id/prev")),"Месяц недоступен");waits=0;
+  require(click(one(r,diff>0?"android:id/next":"android:id/prev")),"Месяц "+YearMonth.from(wanted)+" недоступен в календаре QVALON. Фактический срок не изменён.");waits=0;
  }
  private void timeStep(AccessibilityNodeInfo r,LocalTime wanted)throws Exception{
   AccessibilityNodeInfo picker=one(r,"android:id/timePicker");
@@ -561,6 +576,13 @@ final class BatchTransfer {
    total=c[1];
    require(count<=total&&total<=30,"Счётчик партий не подтверждён");
    baselineCount=count;baselineTotal=total;AccessibilityNodeInfo action;
+   if(readOnlyPastArugula95()){
+    require(VerifiedRoute95.verifyOnlyCount(count,total,singleLocal),"Руккола: нужна одна однозначно сохранённая запись, редактор не открывался");
+    List<String> existing;
+    try{existing=snapshot(r,total);}catch(IllegalStateException e){if(TransferPace.partialReadback(e.getMessage())){waitFor("Ожидаю полностью видимую сохранённую рукколу");return false;}throw e;}
+    require(existing.size()==1&&existing.get(0).equals(signature(fields)),"Руккола: сохранённая запись отличается от фактических полей. Прошедший срок не подменён; редактор не открывался.");
+    store("saved","Сохранённая руккола сверена без редактирования. Все поля и нулевой остаток совпадают.");saved=true;return true;
+   }
    if(morningTransfer()&&count>0&&total==count+1&&retry&&sameTarget()){
     List<AccessibilityNodeInfo> cards=recordCards(r);
     require(cards.size()==total,"Не все партии видны для восстановления");

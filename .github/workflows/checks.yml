@@ -24,3 +24,7 @@ jobs:
           mkdir -p build/access-test
           javac -encoding UTF-8 -d build/access-test native/src/local/shiftflow/demo/TransferAccessPolicy94.java tests/java/TransferAccessPolicy94Test.java
           java -cp build/access-test local.shiftflow.demo.TransferAccessPolicy94Test
+      - run: |
+          mkdir -p build/route-test
+          javac -encoding UTF-8 -d build/route-test native/src/local/shiftflow/demo/VerifiedRoute95.java tests/java/VerifiedRoute95Test.java
+          java -cp build/route-test local.shiftflow.demo.VerifiedRoute95Test

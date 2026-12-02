@@ -10,7 +10,7 @@ window.Date=class extends OriginalDate{constructor(...a){super(...(a.length?a:[d
 window.confirm=()=>true;
 window.Native=new Proxy({
 readJournal:()=>demoJournal,readDraft:()=>'',saveJournal:s=>{demoJournal=s;return true;},liveEnabled:()=>false,actualTransferBusy:()=>false,transferScreenReady:()=>true,actualTransferState:()=> '{}',
-newBatchId:()=> 'local/'+crypto.randomUUID(),appVersion:()=> '9.4 · Demo',homeShortcutPinned:()=>true,readAppearance:()=>demoTheme,setAppearance:v=>{demoTheme=v;},readCashBook:()=>demoCash,saveCashBook:v=>{demoCash=v;return true;},cashPrivacy:()=>{},cashSchedule:()=>{},cashReminderStatus:()=>JSON.stringify({notifications:true,exact:true}),takeCashOpen:()=>false
+newBatchId:()=> 'local/'+crypto.randomUUID(),appVersion:()=> '9.5 · Demo',homeShortcutPinned:()=>true,readAppearance:()=>demoTheme,setAppearance:v=>{demoTheme=v;},readCashBook:()=>demoCash,saveCashBook:v=>{demoCash=v;return true;},cashPrivacy:()=>{},cashSchedule:()=>{},cashReminderStatus:()=>JSON.stringify({notifications:true,exact:true}),takeCashOpen:()=>false
 },{get:(o,k)=>o[k]||(()=> '')});
 </script>"""
 with tempfile.TemporaryDirectory(prefix='shiftflow-preview-') as tmp:
@@ -89,6 +89,21 @@ with tempfile.TemporaryDirectory(prefix='shiftflow-preview-') as tmp:
         js("Native.actualTransferBusy=()=>false;refreshTransferPulse93()")
         assert js("$('transferActivity93').hidden")
         print('PASS 5 synthetic UI screenshots, local artwork, live stage and reduced motion; demo transfer remains disabled')
+
+        # Synthetic zero-stock card: the quick action changes quantity only.
+        js("""showProducts86('all');$('query').value='Руккола';opened.add('Руккола');render();
+        window.a95=state.products['Руккола'].batches[0];
+        manufacturerFields(a95).made.value='2025-01-13';
+        manufacturerFields(a95).expiry.value='2025-01-14T08:30';
+        a95.fields.find(f=>f.label==='Количество пакетов').value='3';
+        persist(true);render();
+        window.before95=JSON.stringify(a95.fields.filter(f=>f.label!=='Количество пакетов'));
+        document.querySelector('#list .zero-arugula95').click();""")
+        assert js("a95.fields.find(f=>f.label==='Количество пакетов').value==='0'&&JSON.stringify(a95.fields.filter(f=>f.label!=='Количество пакетов'))===before95")
+        assert js("[...$('list').querySelectorAll('button')].some(b=>b.textContent==='Сверить сохранённую запись')")
+        js("manufacturerFields(a95).expiry.value='2025-01-15T08:30';persist(true);render()")
+        assert js("[...$('list').querySelectorAll('button')].some(b=>b.textContent==='Перенести в QVALON')")
+        print('PASS 9.5 zero button changes only stock, past-date verification and current-date transfer are distinct',flush=True)
         ws.close()
     finally:
         browser.terminate()

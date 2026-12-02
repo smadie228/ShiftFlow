@@ -33,6 +33,12 @@ public final class TaskNavigator extends AccessibilityService{
  private int searchRound=1,stationary=0;
  private String lastViewport="";
  private long started,lockedSince;
+ private VerifiedRoute95.Hint routeHint95,resumeRoute95;
+ private String queueSession95="";
+ private int queueIndex95=-1,routeWait95=0,routeScroll95=0;
+ private long routeVerifiedAt95=-1;
+ private boolean routeBack95=false;
+ private VerifiedRoute95.ProductScan productScan95=new VerifiedRoute95.ProductScan();
  static boolean screenReady(android.content.Context c){
   android.os.PowerManager pm=(android.os.PowerManager)c.getSystemService(android.content.Context.POWER_SERVICE);
   android.app.KeyguardManager km=(android.app.KeyguardManager)c.getSystemService(android.content.Context.KEYGUARD_SERVICE);
@@ -65,14 +71,23 @@ public final class TaskNavigator extends AccessibilityService{
  }
  private void publishProgress93(){
   if(!actualBusy()){progress93="{\"status\":\"idle\"}";return;}
-  try{JSONObject p=new JSONObject();p.put("status",lockedSince!=0?"paused":"running");p.put("stage",stage);p.put("message",writer.phaseText);p.put("elapsedMs",Math.max(0,SystemClock.elapsedRealtime()-started));progress93=p.toString();}catch(Exception ignored){}
+  try{JSONObject p=new JSONObject();p.put("status",lockedSince!=0?"paused":"running");p.put("stage",stage);p.put("message",stage==9?"Проверяю открытую карточку":stage<5?"Поиск и проверка задачи":stage==5?"Открываю: "+product:writer.phaseText);p.put("elapsedMs",Math.max(0,SystemClock.elapsedRealtime()-started));progress93=p.toString();}catch(Exception ignored){}
  }
 
- boolean beginActual(BatchTransfer transfer)throws Exception{
+ boolean beginActual(BatchTransfer transfer)throws Exception{return beginActual(transfer,"",-1);}
+ boolean beginActual(BatchTransfer transfer,String session,int index)throws Exception{
   if(!Deployment.LIVE_ENABLED)throw new IllegalStateException("Демонстрационный режим");
   if(busy())return false;
   String hold=accessHold94(this);if(!hold.isEmpty())throw new IllegalStateException(TransferAccessPolicy94.message(hold));
-  transfer.preflight();begin(transfer.target());writer=transfer;publishProgress93();return true;
+  VerifiedRoute95.Hint previous=routeHint95;
+  transfer.preflight();begin(transfer.target());writer=transfer;
+  if(VerifiedRoute95.validSession(session)&&index>=0&&index<660&&!transfer.recovery()){
+   queueSession95=session;queueIndex95=index;
+   if(previous!=null&&previous.eligible(session,index,transfer.day,transfer.restaurant,transfer.executor,SystemClock.elapsedRealtime())&&transfer.routeReuseAllowed95(previous.task,previous.response)){
+    resumeRoute95=previous;stage=9;routeVerifiedAt95=previous.verifiedAt;
+   }
+  }
+  publishProgress93();return true;
  }
  boolean beginFixture(String run){
   if(busy())return false;
@@ -103,13 +118,18 @@ public final class TaskNavigator extends AccessibilityService{
  void begin(JSONObject t){
   String hold=accessHold94(this);if(!hold.isEmpty()||!emergencyHold94.isEmpty())throw new IllegalStateException(TransferAccessPolicy94.message(hold.isEmpty()?emergencyHold94:hold));
   if(!Deployment.LIVE_ENABLED)throw new IllegalStateException("Демонстрационный режим");
+  routeHint95=null;resumeRoute95=null;queueSession95="";queueIndex95=-1;routeVerifiedAt95=-1;routeBack95=false;routeWait95=routeScroll95=0;productScan95=new VerifiedRoute95.ProductScan();
   cancelFixture();h.removeCallbacks(tick);writer=null;startingWork=false;readbackReopened=false;transientWindow=0;target=t;searchDate=LocalDate.now(ZoneId.of("Europe/Moscow"));day=searchDate.format(DateTimeFormatter.ofPattern("dd.MM.yy",Locale.ROOT));searchRound=1;stationary=0;lastViewport="";executor=t.optString("executor").trim();product=t.optString("product","").trim();productCount=productRequired=-1;liveFields=new JSONArray();readbackComplete=false;leaveOpen=t.optBoolean("leaveOpen",false);taskId="";responseId="";status="";expandedId="";stage=steps=backs=scrolls=loading=tabTries=0;refreshed=cleared=atTop=false;visited.clear();started=SystemClock.elapsedRealtime();lockedSince=0;running=true;result="{\"status\":\"running\"}";h.postDelayed(tick,1200);
  }
  private void finish(boolean ok,String msg){
   if(!running)return;running=false;h.removeCallbacks(tick);if(writer!=null&&!writer.saved){writer.fail(msg);if(writer.started)msg="Результат переноса не подтверждён. При повторном нажатии будет выполнена сверка. "+msg;}try{
    JSONObject r=new JSONObject();r.put("status",ok?"verified":"error");r.put("message",msg);r.put("target",target);r.put("taskId",taskId);r.put("responseId",responseId);r.put("responseStatus",status);r.put("verifiedAt",System.currentTimeMillis());r.put("productName",product);r.put("productCount",productCount);r.put("productRequired",productRequired);r.put("liveFields",liveFields);r.put("readbackComplete",readbackComplete);r.put("searchRound",searchRound);r.put("stage",stage);result=r.toString();
   }catch(Exception e){result="{\"status\":\"error\"}";}
-  writer=null;
+  routeHint95=null;
+  if(ok&&writer!=null&&writer.saved&&VerifiedRoute95.validSession(queueSession95)&&queueIndex95>=0&&routeVerifiedAt95>=0&&VerifiedRoute95.distinctIds(taskId,responseId)){
+   routeHint95=new VerifiedRoute95.Hint(queueSession95,queueIndex95,writer.day,writer.restaurant,writer.executor,taskId,responseId,product,routeVerifiedAt95);
+  }
+  resumeRoute95=null;writer=null;
   progress93="{\"status\":\"idle\"}";
   if((!ok||!leaveOpen)&&screenReady(this))try{startActivity(new Intent(this,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_SINGLE_TOP|Intent.FLAG_ACTIVITY_CLEAR_TOP));}catch(Exception e){}
  }
@@ -245,6 +265,51 @@ public final class TaskNavigator extends AccessibilityService{
  private void step(){
   try{stepInner93();}catch(Exception e){finish(false,"Не удалось прочитать состояние QVALON. Повтори после сверки.");}finally{publishProgress93();}
  }
+ private void fallbackRoute95(){
+  resumeRoute95=null;routeVerifiedAt95=-1;routeWait95=routeScroll95=0;stage=0;loading=scrolls=backs=tabTries=stationary=0;refreshed=cleared=atTop=false;lastViewport="";taskId=responseId=status=expandedId="";visited.clear();
+  productScan95=new VerifiedRoute95.ProductScan();
+ }
+ private boolean conflictingExecutor95(AccessibilityNodeInfo root){
+  for(AccessibilityNodeInfo n:all(root)){
+   String marker=desc(n);
+   if(!n.isVisibleToUser()||!("detailExecutorName".equals(marker)||"responseExecutorName".equals(marker)))continue;
+   String e=text(n).replaceFirst("^Исполнители:\\s*","").trim();
+   if(!e.isEmpty()&&!RoutineSearchPolicy.sameExecutor(e,executor))return true;
+  }
+  return false;
+ }
+ private boolean previousViewer95(AccessibilityNodeInfo root,String previous){
+  AccessibilityNodeInfo bar=findId(root,"toolbar");
+  return findId(root,"rvQuickSurveyQuestions")==null&&bar!=null&&hasExact(bar,previous)&&findId(root,"progressFill")!=null&&findId(root,"rvApplications")!=null;
+ }
+ private boolean resumeStep95(AccessibilityNodeInfo root){
+  VerifiedRoute95.Hint hint=resumeRoute95;
+  if(hint==null||SystemClock.elapsedRealtime()-hint.verifiedAt>VerifiedRoute95.MAX_AGE_MS){fallbackRoute95();later();return true;}
+  if(findId(root,"rvQuickSurveyQuestions")!=null){finish(false,"В QVALON открыт редактор. Сначала заверши его вручную.");return true;}
+  String current=VerifiedRoute95.id(text(find(root,"detailTaskNumber")));
+  boolean dates=exact(root),restaurant=shop(root)!=null,inWork="В работе".equals(RoutineSearchPolicy.normalized(text(find(root,"detailTaskStatus"))));
+  if(VerifiedRoute95.responseMatches(hint,current,dates,restaurant,inWork,conflictingExecutor95(root))){
+   taskId=hint.task;responseId=hint.response;status="В работе";resumeRoute95=null;stage=5;scrolls=loading=0;productScan95=new VerifiedRoute95.ProductScan();later();return true;
+  }
+  if(!current.isEmpty()&&current.equals(VerifiedRoute95.id(hint.response))){
+   if(++routeScroll95<=3){swipe(root,false);later();return true;}
+   fallbackRoute95();later();return true;
+  }
+  if(!current.isEmpty()&&current.equals(VerifiedRoute95.id(hint.task))&&dates){
+   taskId=hint.task;resumeRoute95=null;stage=3;scrolls=loading=0;visited.clear();later();return true;
+  }
+  if(previousViewer95(root,hint.product)){
+   if(!routeBack95){routeBack95=true;if(!performGlobalAction(GLOBAL_ACTION_BACK)){fallbackRoute95();}h.postDelayed(tick,1000);return true;}
+   if(++routeWait95<=7){later();return true;}
+   finish(false,"Не подтверждён выход из предыдущей позиции. Нужна ручная сверка.");return true;
+  }
+  if(++routeWait95<=3){later();return true;}
+  fallbackRoute95();later();return true;
+ }
+ private String productViewport95(AccessibilityNodeInfo root){
+  StringBuilder b=new StringBuilder();for(AccessibilityNodeInfo n:all(root))if(n.isVisibleToUser()&&"detailSurveyName".equals(desc(n)))b.append(text(n)).append('@').append(box(n).top).append(';');
+  return b.toString();
+ }
  private void stepInner93(){
   if(!running)return;
   if(!searchDate.equals(LocalDate.now(ZoneId.of("Europe/Moscow")))){finish(false,"Дата задачи изменилась");return;}
@@ -262,6 +327,7 @@ public final class TaskNavigator extends AccessibilityService{
   }transientWindow=0;
   String restricted=detectAccessHold94(r);if(!restricted.isEmpty()){stopForAccess94(restricted);return;}
   try{
+   if(stage==9){resumeStep95(r);return;}
    if(stage==0){
     if(findId(r,"rvQuickSurveyQuestions")!=null){finish(false,"В QVALON открыта форма редактирования. Заверши её вручную, затем повтори поиск.");return;}
     // A verified read-only product viewer may remain open from the previous lookup.
@@ -377,7 +443,7 @@ public final class TaskNavigator extends AccessibilityService{
       }
      }
      if(product.isEmpty()){finish(true,"Найдена и проверена карточка. Записи не изменены.");return;}
-     stage=5;scrolls=0;loading=0;later();return;
+     routeVerifiedAt95=SystemClock.elapsedRealtime();productScan95=new VerifiedRoute95.ProductScan();stage=5;scrolls=0;loading=0;later();return;
     }
     if(++scrolls>4){finish(false,"Открытая карточка не подтверждена");return;}swipe(r,false);later();return;
    }
@@ -421,8 +487,11 @@ public final class TaskNavigator extends AccessibilityService{
      }
      if(++loading<6){later();return;}finish(false,"Не удалось прочитать счётчик выбранной позиции");return;
     }
-    if(++scrolls>20){finish(false,"Выбранный продукт не найден");return;}
-    swipe(r,true);later();return;
+    String viewport95=productViewport95(r);
+    if(viewport95.isEmpty()){if(++loading<=12){later();return;}finish(false,"Список продуктов не загрузился");return;}
+    loading=0;int direction95=productScan95.next(viewport95);
+    if(direction95==0){finish(false,"Выбранный продукт не найден после ограниченной проверки списка в обе стороны");return;}
+    swipe(r,direction95>0);later();return;
    }
    if(stage==8){
     if(writer==null){finish(false,"Запрос переноса отсутствует");return;}

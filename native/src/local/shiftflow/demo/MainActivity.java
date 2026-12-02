@@ -154,7 +154,8 @@ public final class MainActivity extends Activity {
    try{
     transfer=BatchTransfer.fromSaved(MainActivity.this,payload,getPreferences(MODE_PRIVATE).getString("daily-journal-v1",""));
     Intent launch=getPackageManager().getLaunchIntentForPackage(TARGET);if(launch==null)throw new IllegalStateException("QVALON недоступен");
-    if(!TaskNavigator.current.beginActual(transfer))throw new IllegalStateException("Операция занята");
+    JSONObject request95=new JSONObject(payload);
+    if(!TaskNavigator.current.beginActual(transfer,request95.optString("queueSession95"),request95.optInt("queueIndex95",-1)))throw new IllegalStateException("Операция занята");
     startActivity(launch);
    }catch(Exception e){if(transfer!=null&&(TaskNavigator.current==null||!TaskNavigator.current.abortLaunch93(transfer,e.getMessage()==null?"Не удалось открыть QVALON":e.getMessage())))transfer.fail(e.getMessage());transferStartError(e.getMessage()==null?"Не удалось начать перенос":e.getMessage());}
   });}
