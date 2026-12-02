@@ -120,7 +120,7 @@ public final class TaskNavigator extends AccessibilityService{
  }
  private void publishProgress93(){
   if(!actualBusy()){progress93="{\"status\":\"idle\"}";return;}
-  try{JSONObject p=new JSONObject();p.put("status",lockedSince!=0?"paused":"running");p.put("stage",stage);p.put("message",stage==9?"Проверяю открытую карточку":stage<5?"Поиск и проверка задачи":stage==5?"Открываю: "+product:writer.phaseText);p.put("elapsedMs",Math.max(0,SystemClock.elapsedRealtime()-started));progress93=p.toString();}catch(Exception ignored){}
+  try{JSONObject p=new JSONObject();p.put("status",lockedSince!=0?"paused":"running");p.put("stage",stage);p.put("message",stage==9?"Проверяю открытую карточку":stage<5?"Поиск и проверка задачи":stage==5?"Открываю: "+product:writer.phaseText);p.put("elapsedMs",Math.max(0,(lockedSince!=0?lockedSince:SystemClock.elapsedRealtime())-started));progress93=p.toString();}catch(Exception ignored){}
  }
 
  boolean beginActual(BatchTransfer transfer)throws Exception{return beginActual(transfer,"",-1);}
@@ -351,19 +351,20 @@ public final class TaskNavigator extends AccessibilityService{
    taskId=hint.task;responseId=hint.response;status="В работе";resumeRoute95=null;stage=5;scrolls=loading=0;productScan95=new VerifiedRoute95.ProductScan();continue96();return true;
   }
   if(!current.isEmpty()&&current.equals(VerifiedRoute95.id(hint.response))){
-   if(++routeScroll95<=3){swipe(root,false);later();return true;}
-   fallbackRoute95();later();return true;
+   if(metadataComplete96(root)&&(!dates||conflictingExecutor95(root))){fallbackRoute95();later();return true;}
+   if(metadataComplete96(root)){await96("warm-response",TransferTiming96.OPEN_MS,"Не подтверждены реквизиты ранее открытой карточки");return true;}
+   awaitHeader96(root,"warm-response","Не подтверждены реквизиты ранее открытой карточки");
+   return true;
   }
   if(!current.isEmpty()&&current.equals(VerifiedRoute95.id(hint.task))&&dates){
    taskId=hint.task;resumeRoute95=null;stage=3;scrolls=loading=0;visited.clear();continue96();return true;
   }
   if(previousViewer95(root,hint.product)){
-   if(!routeBack95){routeBack95=true;if(!performGlobalAction(GLOBAL_ACTION_BACK)){finish(false,"Не удалось вернуться к проверенной карточке");return true;}schedule96(1000);return true;}
-   if(++routeWait95<=7){later();return true;}
-   finish(false,"Не подтверждён выход из предыдущей позиции. Нужна ручная сверка.");return true;
+   if(!routeBack95){routeBack95=true;if(!performGlobalAction(GLOBAL_ACTION_BACK)){finish(false,"Не удалось вернуться к проверенной карточке");return true;}clearWait96();schedule96(1000,true);return true;}
+   await96("warm-back",TransferTiming96.OPEN_MS,"Не подтверждён выход из предыдущей позиции. Нужна ручная сверка.");return true;
   }
-  if(++routeWait95<=(routeBack95?10:3)){later();return true;}
-  if(routeBack95){finish(false,"Карточка после возврата не подтверждена. Нужна ручная сверка.");return true;}
+  if(routeBack95){await96("warm-back",TransferTiming96.OPEN_MS,"Карточка после возврата не подтверждена. Нужна ручная сверка.");return true;}
+  if(++routeWait95<=3){later();return true;}
   fallbackRoute95();later();return true;
  }
  private String productViewport95(AccessibilityNodeInfo root){
@@ -588,8 +589,10 @@ public final class TaskNavigator extends AccessibilityService{
        if(names>1)break;
        if(names==1&&counters.size()==1){
         String[] v=counters.iterator().next().split("/");
-        if(writer.expectedSavedCount(Integer.parseInt(v[0].trim()),Integer.parseInt(v[1].trim()))&&tapKnown(matches.get(0))){
-         readbackReopened=true;schedule96(1100,true);return;
+        if(writer.expectedSavedCount(Integer.parseInt(v[0].trim()),Integer.parseInt(v[1].trim()))){
+         readbackReopened=true;
+         if(!tapKnown(matches.get(0))){finish(false,"Не удалось открыть сохранённую позицию для сверки. Повторного сохранения не было.");return;}
+         schedule96(1100,true);return;
         }
         break;
        }

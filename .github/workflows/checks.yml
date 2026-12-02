@@ -28,3 +28,13 @@ jobs:
           mkdir -p build/route-test
           javac -encoding UTF-8 -d build/route-test native/src/local/shiftflow/demo/VerifiedRoute95.java tests/java/VerifiedRoute95Test.java
           java -cp build/route-test local.shiftflow.demo.VerifiedRoute95Test
+      - name: Editor viewport pacing
+        run: |
+          mkdir -p build/editor-scroll
+          javac -encoding UTF-8 -d build/editor-scroll native/src/local/shiftflow/demo/EditorScroll97.java tests/java/EditorScroll97Test.java
+          java -cp build/editor-scroll local.shiftflow.demo.EditorScroll97Test
+      - name: Transfer timing and pause
+        run: |
+          mkdir -p build/transfer-timing
+          javac -encoding UTF-8 -d build/transfer-timing native/src/local/shiftflow/demo/TransferTiming96.java tests/java/TransferTiming96Test.java
+          java -cp build/transfer-timing local.shiftflow.demo.TransferTiming96Test

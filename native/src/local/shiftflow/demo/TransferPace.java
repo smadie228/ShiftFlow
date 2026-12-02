@@ -15,6 +15,7 @@ final class TransferPace {
  static final class ControlGate {
   private final Map<String,Long> sent=new HashMap<>();
   void reset(){sent.clear();}
+  void pause(long duration){if(duration>0)for(Map.Entry<String,Long> e:sent.entrySet())e.setValue(e.getValue()+duration);}
   boolean allow(String key,long now,String reason){
    Long previous=sent.get(key);
    if(previous!=null){

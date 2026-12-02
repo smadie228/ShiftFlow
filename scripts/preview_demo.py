@@ -10,7 +10,7 @@ window.Date=class extends OriginalDate{constructor(...a){super(...(a.length?a:[d
 window.confirm=()=>true;
 window.Native=new Proxy({
 readJournal:()=>demoJournal,readDraft:()=>'',saveJournal:s=>{demoJournal=s;return true;},liveEnabled:()=>false,actualTransferBusy:()=>false,transferScreenReady:()=>true,actualTransferState:()=> '{}',
-newBatchId:()=> 'local/'+crypto.randomUUID(),appVersion:()=> '9.6 · Demo',homeShortcutPinned:()=>true,readAppearance:()=>demoTheme,setAppearance:v=>{demoTheme=v;},readCashBook:()=>demoCash,saveCashBook:v=>{demoCash=v;return true;},cashPrivacy:()=>{},cashSchedule:()=>{},cashReminderStatus:()=>JSON.stringify({notifications:true,exact:true}),takeCashOpen:()=>false
+newBatchId:()=> 'local/'+crypto.randomUUID(),appVersion:()=> '9.7 · Demo',homeShortcutPinned:()=>true,readAppearance:()=>demoTheme,setAppearance:v=>{demoTheme=v;},readCashBook:()=>demoCash,saveCashBook:v=>{demoCash=v;return true;},cashPrivacy:()=>{},cashSchedule:()=>{},cashReminderStatus:()=>JSON.stringify({notifications:true,exact:true}),takeCashOpen:()=>false
 },{get:(o,k)=>o[k]||(()=> '')});
 </script>"""
 with tempfile.TemporaryDirectory(prefix='shiftflow-preview-') as tmp:
@@ -121,6 +121,16 @@ with tempfile.TemporaryDirectory(prefix='shiftflow-preview-') as tmp:
         assert js("morningQueue===null&&cp96===''")
         assert js("sent94===0")
         print('PASS interrupted queue retains checkpoint; completed queue clears it; no external launch',flush=True)
+        # Responsive illustrated surfaces remain legible and do not grow the viewport.
+        for width in (320,390,768,1024):
+            call('Emulation.setDeviceMetricsOverride',dict(width=width,height=844,deviceScaleFactor=2,mobile=width<650))
+            for theme in ('dark','light'):
+                js(f"setAppearance86('{theme}');selectShiftPage('home');window.scrollTo(0,0)")
+                assert js("document.documentElement.scrollWidth<=innerWidth")
+                assert js("getComputedStyle($('homeTransfer91')).backgroundImage.includes('linear-gradient')&&getComputedStyle($('homeTransfer91')).backgroundImage.includes('data:image/webp')")
+                js("showProducts86('all');$('query').value='';render()")
+                assert js("document.documentElement.scrollWidth<=innerWidth&&document.querySelectorAll('#list .product-art94').length===22")
+        print('PASS 8 responsive theme/width combinations, 22 product illustrations and scene layers',flush=True)
         ws.close()
     finally:
         browser.terminate()

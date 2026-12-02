@@ -27,6 +27,10 @@ public final class TransferPaceTest {
   check(!TransferPace.partialReadback("Существующая партия изменилась"),"changed baseline is not transient");
   check(!TransferPace.partialReadback("Дополнительное заполненное поле"),"unknown filled field is not transient");
   check(TransferPace.READ_SCAN_LIMIT>=4&&TransferPace.READ_SCAN_LIMIT<=8,"bounded read-only work");
+  g.reset();check(g.allow("date-select",100,"timeout"),"first date action");
+  g.pause(10000);
+  check(!g.allow("date-select",10500,"timeout"),"pause never replays dispatched action");
+  fails(()->g.allow("date-select",17100,"timeout"),"action times out after active wait");
   System.out.println("PASS "+n+"/"+n+" transfer pacing and recovery");
  }
 }

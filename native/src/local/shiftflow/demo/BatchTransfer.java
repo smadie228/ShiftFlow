@@ -109,8 +109,11 @@ final class BatchTransfer {
  private int phase=0,field=0,waits=0,baselineCount,baselineTotal,expectedTotal;
  private final TransferTiming96.Wait fieldWait96=new TransferTiming96.Wait();
  private boolean readOnlyProgress96;
+ private final EditorScroll97 editorScroll97=new EditorScroll97();
+ private final IdentityHashMap<AccessibilityNodeInfo,List<AccessibilityNodeInfo>> treeCache97=new IdentityHashMap<>();
+ private boolean observing97;
  long nextDelay96(){return readOnlyProgress96?120L:450L;}
- void pauseWait96(long duration){fieldWait96.pause(duration);}
+ void pauseWait96(long duration){fieldWait96.pause(duration);editorScroll97.pause(duration);pickerGate.pause(duration);}
  private boolean dateChosen=false;
  private String pickerPart="";
  private List<String> baseline=new ArrayList<>();
@@ -317,7 +320,12 @@ final class BatchTransfer {
  private boolean own(AccessibilityNodeInfo n){return n!=null&&n.getPackageName()!=null&&uiPackage.contentEquals(n.getPackageName());}
  private boolean id(AccessibilityNodeInfo n,String rid){return own(n)&&(rid.startsWith("android:")?rid:uiPackage+":id/"+rid).equals(n.getViewIdResourceName());}
  private void walk(AccessibilityNodeInfo n,List<AccessibilityNodeInfo> out,int depth){if(n==null||depth>55||out.size()>1600)return;if(own(n))out.add(n);for(int i=0;i<n.getChildCount();i++)walk(n.getChild(i),out,depth+1);}
- private List<AccessibilityNodeInfo> all(AccessibilityNodeInfo n){List<AccessibilityNodeInfo> a=new ArrayList<>();walk(n,a,0);return a;}
+ private List<AccessibilityNodeInfo> all(AccessibilityNodeInfo n){
+  if(observing97&&n!=null){List<AccessibilityNodeInfo> cached=treeCache97.get(n);if(cached!=null)return cached;}
+  List<AccessibilityNodeInfo> a=new ArrayList<>();walk(n,a,0);
+  if(observing97&&n!=null&&treeCache97.size()<128)treeCache97.put(n,a);
+  return a;
+ }
  private List<AccessibilityNodeInfo> ids(AccessibilityNodeInfo r,String rid){List<AccessibilityNodeInfo> a=new ArrayList<>();for(AccessibilityNodeInfo n:all(r))if(id(n,rid)&&n.isVisibleToUser())a.add(n);return a;}
  private AccessibilityNodeInfo one(AccessibilityNodeInfo r,String rid){List<AccessibilityNodeInfo>a=ids(r,rid);return a.size()==1?a.get(0):null;}
  private boolean exactTitle(AccessibilityNodeInfo r,String title){AccessibilityNodeInfo bar=one(r,"toolbar");if(bar==null)return false;int c=0;for(AccessibilityNodeInfo n:all(bar))if(n.isVisibleToUser()&&title.equals(tx(n).trim()))c++;return c==1;}
@@ -340,7 +348,7 @@ final class BatchTransfer {
   long limit=phase==4&&!fixture?TransferTiming96.READBACK_MS:phase==0?TransferTiming96.OPEN_MS:TransferTiming96.FIELD_MS;
   if(fieldWait96.expired(phase+":"+field+":"+scanIndex,android.os.SystemClock.elapsedRealtime(),limit))throw new IllegalStateException(reason);
  }
- private void next(int n){phase=n;waits=0;fieldWait96.reset();if(n==2||n==12)pickerGate.reset();}
+ private void next(int n){phase=n;waits=0;fieldWait96.reset();editorScroll97.reset();if(n==2||n==12)pickerGate.reset();}
  private boolean oncePicker(String key,String reason){return pickerGate.allow(key,android.os.SystemClock.elapsedRealtime(),reason);}
  private String signature(JSONArray a)throws Exception{
   JSONArray seq=new JSONArray();for(int i=0;i<fields.length();i++){
@@ -449,14 +457,17 @@ final class BatchTransfer {
   JSONObject f=fields.getJSONObject(index);String name=f.getString("label"),type=f.getString("type");
   AccessibilityNodeInfo q=question(list,name);
   boolean ready=q!=null&&(isMaker(name)?makerControl(q)!=null||one(q,"tvAnswer")!=null:("date".equals(type)||"datetime-local".equals(type))?buttons(q).size()==("date".equals(type)?1:2):one(q,"etSurveyInput")!=null);
-  if(ready)return q;
-  int first=-1,last=-1;
+  if(ready){editorScroll97.reset();return q;}
+  int first=-1,last=-1;StringBuilder viewport97=new StringBuilder();
   for(AccessibilityNodeInfo n:ids(list,"tvTitle")){
    int i=fieldIndex(cleanLabel(tx(n)));if(i<0)continue;
+   android.graphics.Rect bounds97=new android.graphics.Rect();n.getBoundsInScreen(bounds97);
+   viewport97.append(i).append('@').append(bounds97.top).append(':').append(bounds97.bottom).append(';');
    if(first<0||i<first)first=i;if(last<0||i>last)last=i;
   }
-  int direction=scrollDirection(index,first,last,waits);
-  if(!scrollEditor(list,direction))scrollEditor(list,-direction);
+  int preferred=scrollDirection(index,first,last,waits);
+  int direction=editorScroll97.next(phase+":"+index,viewport97.toString(),preferred,android.os.SystemClock.elapsedRealtime(),true);
+  if(direction!=0)scrollEditor(list,direction);
   waitFor("Не удалось открыть поле «"+name+"». Проверь форму и расположение полей.");
   return null;
  }
@@ -566,6 +577,11 @@ final class BatchTransfer {
  private static boolean sameInt(String s,int v){try{return Integer.parseInt(s.trim())==v;}catch(Exception e){return false;}}
  /** True only after one new saved record, exact fields, and unchanged baseline are re-read. */
  boolean step(AccessibilityNodeInfo r,int count,int total,String taskId,String responseId,String responseStatus)throws Exception{
+  observing97=true;treeCache97.clear();
+  try{return stepInner97(r,count,total,taskId,responseId,responseStatus);}
+  finally{observing97=false;treeCache97.clear();}
+ }
+ private boolean stepInner97(AccessibilityNodeInfo r,int count,int total,String taskId,String responseId,String responseStatus)throws Exception{
   readOnlyProgress96=false;
   require(own(r)&&(fixture||day.equals(LocalDate.now(MSK).toString())),"Дата или приложение изменились");
   if(fixture)require(taskId.startsWith("TEST/")&&responseId.startsWith("TEST/"),"Тест вне стенда");
@@ -672,7 +688,12 @@ final class BatchTransfer {
    if(phase==11){
     phaseText="Сохранение";
     AccessibilityNodeInfo save=one(r,"btnSave");
-    if(save==null){scrollEditor(list,1);waitFor("Кнопка сохранения не видна");return false;}
+    if(save==null){
+     StringBuilder viewport97=new StringBuilder();
+     for(AccessibilityNodeInfo n:ids(list,"tvTitle")){android.graphics.Rect b=new android.graphics.Rect();n.getBoundsInScreen(b);viewport97.append(cleanLabel(tx(n))).append('@').append(b.top).append(':').append(b.bottom).append(';');}
+     if(editorScroll97.next("save",viewport97.toString(),1,android.os.SystemClock.elapsedRealtime(),false)!=0)scrollEditor(list,1);
+     waitFor("Кнопка сохранения не видна");return false;
+    }
     require("СОХРАНИТЬ".equals(tx(save).trim().toUpperCase(RU)),"Кнопка сохранения не подтверждена");
     store("inflight","Все поля совпали. Сохраняю запись");require(pressSave(save),"Не удалось сохранить");next(4);return false;
    }
